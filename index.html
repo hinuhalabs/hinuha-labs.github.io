@@ -6,15 +6,26 @@
 <title>Hinuha Labs</title>
 <meta name="description" content="From data to insight. Hinuha Labs builds solutions through research, data, and storytelling.">
 <meta property="og:title" content="Hinuha Labs">
-<meta property="og:description" content="From data to insight.">
+<meta property="og:description" content="From data to insight. We build solutions through research, data, and storytelling.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hinuhalabs.com/">
+<meta property="og:image" content="https://hinuhalabs.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hinuha Labs — From data to insight.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hinuha Labs">
+<meta name="twitter:description" content="From data to insight. We build solutions through research, data, and storytelling.">
+<meta name="twitter:image" content="https://hinuhalabs.com/og.png">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://hinuhalabs.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600&family=Funnel+Sans:wght@400;600&family=Martian+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600&family=Funnel+Sans:wght@400&family=Martian+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400&text=%2Fh%C9%AA%CB%88nuha%2F&display=swap">
 <style>
 :root {
   --kamagong: #111111; --sampaguita: #FFFFFF; --kapis: #F4F4F4; --abo: #5C5C5C;
@@ -61,6 +72,16 @@ body {
 
 nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 500 15px/1 var(--mono); letter-spacing: -0.03em; }
+.nav-links { display: flex; align-items: center; gap: 2px; margin-right: -7px; }
+.nav-links a {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 36px; border-radius: 6px;
+  color: var(--muted); text-decoration: none;
+  transition: color 160ms ease;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nav-links svg { display: block; }
 
 .entry { margin: 0; }
 .entry dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
@@ -87,6 +108,10 @@ footer {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px;
   padding-bottom: 24px; color: var(--muted); font-size: 14px;
 }
+@media (pointer: coarse), (max-width: 600px) {
+  .nav-links { gap: 0; margin-right: -8px; }
+  .nav-links a { width: 34px; height: 44px; }
+}
 @media (max-width: 600px) {   /* phones: the footer entry steps down so it stays a quiet sign-off */
   footer { font-size: 12px; gap: 8px 24px; }
   .entry .word { font-size: 15px; }
@@ -111,6 +136,23 @@ footer {
 <main class="wrap sheet">
   <nav>
     <span class="brand"><svg class="mark" width="28" height="28" aria-hidden="true"><use href="#m8"/></svg>Hinuha Labs</span>
+    <div class="nav-links" aria-label="Links">
+      <a href="https://instagram.com/hinuhalabs" target="_blank" rel="noopener noreferrer" aria-label="Instagram (@hinuhalabs)" title="Instagram">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/><line x1="16.5" y1="7.5" x2="16.5" y2="7.501"/></svg>
+      </a>
+      <a href="https://x.com/hinuhalabs" target="_blank" rel="noopener noreferrer" aria-label="X (@hinuhalabs)" title="X">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
+      </a>
+      <a href="https://linkedin.com/company/hinuhalabs" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (Hinuha Labs)" title="LinkedIn">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="11" x2="8" y2="16"/><line x1="8" y1="8" x2="8" y2="8.01"/><line x1="12" y1="16" x2="12" y2="11"/><path d="M16 16v-3a2 2 0 0 0 -4 0"/></svg>
+      </a>
+      <a href="https://github.com/hinuhalabs" target="_blank" rel="noopener noreferrer" aria-label="GitHub (hinuhalabs)" title="GitHub">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>
+      </a>
+      <a href="https://huggingface.co/hinuhalabs" target="_blank" rel="noopener noreferrer" aria-label="Hugging Face (hinuhalabs)" title="Hugging Face">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.1 13.4a7.3 7.3 0 1 1 13.8 0"/><path d="M9.6 17.6a7.3 7.3 0 0 0 4.8 0"/><path d="M8.7 9.8c.4-.8 1.4-.8 1.8 0"/><path d="M13.5 9.8c.4-.8 1.4-.8 1.8 0"/><path d="M9.4 13c.7 1.3 4.5 1.3 5.2 0"/><path d="M3.6 15.6c.5-.6 1.4-.5 2 .1l2 1.8c.6.5.6 1.4 0 2s-1.5.6-2.1.1l-1.9-1.8c-.6-.6-.6-1.6 0-2.2z"/><path d="M20.4 15.6c-.5-.6-1.4-.5-2 .1l-2 1.8c-.6.5-.6 1.4 0 2s1.5.6 2.1.1l1.9-1.8c.6-.6.6-1.6 0-2.2z"/></svg>
+      </a>
+    </div>
   </nav>
 
   <section class="hero">
@@ -147,116 +189,258 @@ footer {
   let col = {}, W = 0, H = 0, S = 0, start = 0, raf = 0, onScreen = true;
   let pts = [], groups = [], X, Y, DX, DY, VX, VY, CLR, zones = [];
   let insight = null, nextInsight = 3.4, flashes = [], lastFlash = 0;
-  // ---- Orb style: a dotted 3D shape (sphere, torus or cube) that turns slowly. All dots are one colour; each
-  // dot's size and strength come from how far it faces the viewer, so front dots are large and dark and the back
-  // fades away. When idle it flows between shapes and takes turns with "thinking" effects. A pointer tilts it and
-  // magnifies the dots under it; a click or tap spins it.
-  const GOLD = Math.PI * (3 - Math.sqrt(5)), born = performance.now();
-  const orb = { cx: 0, cy: 0, R: 0, n: 0, yaw: 0, spin: 0, pitch: 0.35, turn: 0, shapes: [], cur: null, shape: 0, nb: null, trail: [], step: 0, idle: 0, px: null, py: null, pz: null, ord: null };
-  const unit = (v) => Math.max(-1, Math.min(1, v));
-  const byHeight = (a) => Float32Array.from(a.sort((p, q) => p[1] - q[1] || Math.atan2(p[2], p[0]) - Math.atan2(q[2], q[0])).flat());
-  function orbShapes(g) {
-    const n = 6 * g * g;
-    const sphere = Array.from({ length: n }, (_, i) => { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * GOLD; return [r * Math.cos(a), y, r * Math.sin(a)]; });
-    const torus = Array.from({ length: n }, (_, i) => {   // a neat grid: 6g columns around the ring, g rows around the tube
-      const u = 2 * Math.PI * (Math.floor(i / g) + (i % g) * 0.5 / g) / (6 * g), v = 2 * Math.PI * (i % g) / g, k = 0.72 + 0.3 * Math.cos(v);
-      return [k * Math.cos(u), 0.3 * Math.sin(v), k * Math.sin(u)];
-    });
-    const cube = [], h = 0.66;
-    for (let f = 0; f < 6; f++) for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) {
-      const u = ((i + 0.5) / g * 2 - 1) * h, v = ((j + 0.5) / g * 2 - 1) * h, w = f % 2 ? h : -h, ax = f >> 1;
-      cube.push(ax === 0 ? [w, u, v] : ax === 1 ? [u, w, v] : [u, v, w]);
+
+  // ---- Orb style: pure full-space weightless data cloud (Antigravity-style) with a continuous
+  // data → scan → insight rhythm. Particles occupy 100% of the viewport with depth, breathing drift,
+  // smooth cursor repulsion/halo, and click shockwaves. Periodically a soft scan sweeps an open-space
+  // region, nearby observations link into a small tree, and a single node illuminates in oxblood before
+  // dissolving back into the data field.
+  const orb = {
+    n: 0, cx: 0, cy: 0,
+    bx: null, by: null, z: null, ph: null, sp: null, fl: null, j: null,
+    sx: null, sy: null, dx: null, dy: null, vx: null, vy: null,
+    x: null, y: null, clr: null,
+    ins: null, nextIns: 1.6, pulses: [],
+  };
+
+  function updateOrbAnchor() {
+    const c = cv.getBoundingClientRect();
+    const copy = document.querySelector('.copy').getBoundingClientRect();
+    const foot = document.querySelector('footer').getBoundingClientRect();
+    if (W >= 760) {
+      const left = copy.right - c.left + 24;
+      orb.cx = (left + W) / 2; orb.cy = H * 0.5;
+    } else {
+      const top = copy.bottom - c.top + 16, bottom = foot.top - c.top - 8;
+      orb.cx = W * 0.5; orb.cy = (top + bottom) / 2;
     }
-    return [sphere, torus, cube].map(byHeight);   // same dot count and order in every shape, so dots flow between them
   }
-  function placeOrb() {   // the biggest open space: beside the text on wide screens, between text and footer on phones
-    const c = cv.getBoundingClientRect(), copy = document.querySelector('.copy').getBoundingClientRect(), foot = document.querySelector('footer').getBoundingClientRect();
-    if (W >= 760) { const left = copy.right - c.left + 32; orb.cx = (left + W) / 2; orb.cy = H / 2; orb.R = Math.min(H * 0.3, (W - left) * 0.36); }
-    else { const top = copy.bottom - c.top + 16, bottom = foot.top - c.top - 8; orb.cx = W / 2; orb.cy = (top + bottom) / 2; orb.R = Math.max(56, Math.min((bottom - top) * 0.42, W * 0.36)); }
-    const g = Math.max(7, Math.round(Math.sqrt(Math.min(1000, Math.max(300, orb.R * 4.5)) / 6))), n = 6 * g * g;
+
+  function makeOrbField() {
+    updateOrbAnchor();
+
+    // Stratified jittered grid so particles evenly occupy the whole viewport with zero bald patches.
+    const target = Math.min(720, Math.max(260, (W * H) / 1450 | 0));
+    const aspect = W / Math.max(1, H);
+    const cols = Math.max(10, Math.round(Math.sqrt(target * aspect)));
+    const rows = Math.max(8, Math.round(target / cols));
+    const n = cols * rows;
     if (n === orb.n) return;
-    const first = performance.now() - born < 2000;   // still loading: start (again) from scattered dots
-    orb.n = n; orb.shapes = orbShapes(g); orb.cur = Float32Array.from(orb.shapes[orb.shape]);
-    if (first) for (let i = 0; i < n; i++) {   // on load the dots start scattered across the page and gather into the shape
-      orb.cur[3 * i] = (rand() * W - orb.cx) / orb.R; orb.cur[3 * i + 1] = (orb.cy - rand() * H) / orb.R; orb.cur[3 * i + 2] = rand() * 2 - 1;
-    }
-    orb.px = new Float32Array(n); orb.py = new Float32Array(n); orb.pz = new Float32Array(n);
-    orb.ord = Array.from({ length: n }, (_, i) => i); orb.nb = null; orb.trail = [];
-  }
-  function neighbours(P, n, k) {   // the k nearest dots to each dot, for the reasoning trail
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const best = [];
-      for (let j = 0; j < n; j++) {
-        if (j === i) continue;
-        const d = (P[3 * i] - P[3 * j]) ** 2 + (P[3 * i + 1] - P[3 * j + 1]) ** 2 + (P[3 * i + 2] - P[3 * j + 2]) ** 2;
-        if (best.length < k || d < best[best.length - 1][0]) { best.push([d, j]); best.sort((x, y) => x[0] - y[0]); if (best.length > k) best.pop(); }
+    orb.n = n;
+    orb.bx = new Float32Array(n); orb.by = new Float32Array(n);
+    orb.z = new Float32Array(n); orb.ph = new Float32Array(n); orb.sp = new Float32Array(n);
+    orb.fl = new Float32Array(n); orb.j = new Float32Array(n);
+    orb.sx = new Float32Array(n); orb.sy = new Float32Array(n);
+    orb.dx = new Float32Array(n); orb.dy = new Float32Array(n);
+    orb.vx = new Float32Array(n); orb.vy = new Float32Array(n);
+    orb.x = new Float32Array(n); orb.y = new Float32Array(n); orb.clr = new Float32Array(n);
+
+    let idx = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let q = 0; q < cols; q++) {
+        orb.bx[idx] = (q + 0.15 + rand() * 0.7) / cols;
+        orb.by[idx] = (r + 0.15 + rand() * 0.7) / rows;
+        orb.z[idx] = rand();                           // depth: 0 back, 1 front
+        orb.ph[idx] = rand() * 6.2832;
+        orb.sp[idx] = 0.35 + rand() * 0.55;
+        orb.fl[idx] = 0.06 + rand() * 0.16;
+        orb.j[idx] = 0.65 + rand() * 0.9;
+        orb.sx[idx] = rand(); orb.sy[idx] = rand();
+        idx++;
       }
-      out.push(best.map((e) => e[1]));
     }
-    return out;
+    orb.ins = null;
+    orb.pulses = [];
   }
-  const EFFECTS = ['working', 'reasoning', 'searching', 'lighthouse'];
+
+  function newOrbInsight(t) {
+    const n = orb.n;
+    const R = Math.max(115, Math.min(230, S * 0.27));
+    const minSep = R * 0.26;
+    for (let tries = 0; tries < 36; tries++) {
+      const hub = rand() * n | 0;
+      const hx = orb.x[hub], hy = orb.y[hub];
+      if (hx < 48 || hy < 48 || hx > W - 48 || hy > H - 48 || orb.clr[hub] < 0.96) continue;
+      const cands = [];
+      for (let j = 0; j < n; j++) {
+        if (j === hub || orb.clr[j] < 0.95) continue;
+        const dx = orb.x[j] - hx, dy = orb.y[j] - hy, d2 = dx * dx + dy * dy;
+        if (d2 > 34 * 34 && d2 < R * R) cands.push([d2, j]);
+      }
+      cands.sort((a, b) => a[0] - b[0]);
+      const want = 4 + (rand() * 3 | 0), near = [];
+      for (const [, j] of cands) {
+        if (near.length >= want) break;
+        if (!clearLine(hx, hy, orb.x[j], orb.y[j])) continue;
+        if ([hub, ...near].every((m) => (orb.x[m] - orb.x[j]) ** 2 + (orb.y[m] - orb.y[j]) ** 2 > minSep * minSep)) near.push(j);
+      }
+      if (near.length < 4) continue;
+      const inTree = [hub], rest = near.slice(), links = [];
+      while (rest.length) {
+        let best = null;
+        for (const a of inTree) for (const b of rest) {
+          const d2 = (orb.x[a] - orb.x[b]) ** 2 + (orb.y[a] - orb.y[b]) ** 2;
+          if (!best || d2 < best[0]) best = [d2, a, b];
+        }
+        links.push([best[1], best[2]]); inTree.push(best[2]); rest.splice(rest.indexOf(best[2]), 1);
+      }
+      if (!links.every(([a, b]) => clearLine(orb.x[a], orb.y[a], orb.x[b], orb.y[b]))) continue;
+      return { hub, members: new Set(inTree), links, t0: t, sx: hx, sy: hy, R };
+    }
+    return null;
+  }
+
   function drawOrb(t, live) {
     if (!orb.n) return;
-    const n = orb.n, R = orb.R, P = orb.cur, near = live && ptr.k > 0.01;
-    if (near || !live) orb.idle = t;
-    const idle = t - orb.idle, slot = idle > 2 ? Math.floor((idle - 2) / 4) : -1;   // a new shape and effect every 4 s
-    const shape = slot < 0 ? orb.shape : slot % 3, effect = slot < 0 ? 'base' : EFFECTS[slot % 4];
-    if (shape !== orb.shape) { orb.shape = shape; orb.nb = null; orb.trail = []; }
-    const tgt = orb.shapes[shape];
-    const flow = !live ? 1 : t < 2.5 ? 0.03 : 0.06;   // a slower first gather, then quicker shape changes
-    for (let k = 0; k < n * 3; k++) P[k] += (tgt[k] - P[k]) * flow;
-    orb.spin *= 0.95;
-    if (live) orb.yaw += 0.006 + orb.spin;
-    const tp = 0.35 + (near ? unit((ptr.y - orb.cy) / H) * 0.5 : 0), tt = near ? unit((ptr.x - orb.cx) / W) * 0.7 : 0;
-    orb.pitch += (tp - orb.pitch) * 0.05; orb.turn += (tt - orb.turn) * 0.05;
-    const yaw = orb.yaw + orb.turn, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(orb.pitch), sp = Math.sin(orb.pitch);
+    const n = orb.n, near = live && ptr.k > 0.01;
+
+    // Click / tap radial shockwaves
+    if (live && ptr.b > 0.95) orb.pulses.push({ x: ptr.px, y: ptr.py, t0: t });
+    orb.pulses = orb.pulses.filter((p) => t - p.t0 < 1.8);
+
+    const PR = Math.max(125, Math.min(220, S * 0.24));   // wide Antigravity-style repulsion + halo field
+    const appear = live ? clamp(t / 1.4) : 1;
+    const settle = live ? ease(clamp(t / 2.2)) : 1;
+
     for (let i = 0; i < n; i++) {
-      const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
-      orb.px[i] = x1; orb.py[i] = y * cp - z1 * sp; orb.pz[i] = y * sp + z1 * cp;   // pz > 0 faces the viewer
-    }
-    // reasoning: a short lit trail steps from dot to neighbouring dot; its head is the one oxblood dot
-    const lit = new Map();
-    if (effect === 'reasoning' && live) {
-      if (!orb.nb) { orb.nb = neighbours(tgt, n, 6); let f = 0; for (let i = 1; i < n; i++) if (orb.pz[i] > orb.pz[f]) f = i; orb.trail = [f]; orb.step = t; }
-      while (t - orb.step > 0.22) {
-        orb.step += 0.22;
-        const head = orb.trail[orb.trail.length - 1];
-        let pick = orb.nb[head][0], score = -Infinity;
-        for (const j of orb.nb[head]) { const sc = orb.pz[j] + 0.35 * rand(); if (!orb.trail.includes(j) && sc > score) { score = sc; pick = j; } }
-        orb.trail.push(pick); if (orb.trail.length > 8) orb.trail.shift();
+      const z = orb.z[i], ph = orb.ph[i], spd = orb.sp[i];
+      // Weightless anti-gravity floating & gentle breathing across the entire viewport
+      const driftX = Math.sin(t * 0.35 * spd + ph) * (10 + 14 * z) + Math.cos(t * 0.18 + orb.by[i] * 4) * 8;
+      const driftY = Math.cos(t * 0.3 * spd + ph * 1.3) * (10 + 14 * z) - Math.sin(t * 0.22 + orb.bx[i] * 3.5) * 9;
+      let hx = orb.bx[i] * W + driftX;
+      let hy = orb.by[i] * H + driftY;
+
+      // On first load, softly gather into the full-space lattice from a looser scatter
+      hx = orb.sx[i] * W + (hx - orb.sx[i] * W) * settle;
+      hy = orb.sy[i] * H + (hy - orb.sy[i] * H) * settle;
+
+      // Antigravity cursor repulsion + smooth velocity/friction spring return
+      if (live && ptr.k > 0.01) {
+        const rx = hx + orb.dx[i] - ptr.x, ry = hy + orb.dy[i] - ptr.y;
+        const d = Math.hypot(rx, ry);
+        if (d < PR && d > 0.1) {
+          const u = 1 - d / PR;
+          const push = (0.45 + Math.min(ptr.v, 35) * 0.075) * u * u * ptr.k * (0.55 + 0.7 * z);
+          orb.vx[i] += (rx / d) * push;
+          orb.vy[i] += (ry / d) * push;
+        }
       }
-      orb.trail.slice(-5).forEach((j, k, a) => lit.set(j, (k + 1) / a.length));
-    }
-    // a magnifier: under the pointer when it is over the orb, otherwise drifting during "searching"
-    let lens = null;
-    if (near && Math.hypot(ptr.x - orb.cx, ptr.y - orb.cy) < R * 1.15) lens = [ptr.x, ptr.y];
-    else if (effect === 'searching' && live) lens = [orb.cx + R * 0.5 * Math.cos(t * 0.7), orb.cy + R * 0.4 * Math.sin(t * 0.9)];
-    const sweep = -1.3 + 2.6 * ease((t % 2.4) / 2.4), beam = ((t * 2.4) % 6.2832) - Math.PI;
-    const base = R * 0.0085, appear = live ? clamp((t - 0.3) / 1.2) : 1, ord = orb.ord;
-    ord.sort((i, j) => orb.pz[i] - orb.pz[j]);   // back to front
-    for (const i of ord) {
-      const f = clamp((orb.pz[i] + 1) / 2);
-      let sx = orb.cx + orb.px[i] * R, sy = orb.cy - orb.py[i] * R, size = base * (0.5 + 1.4 * f), alpha = Math.max(0, (f - 0.3) / 0.7), e = 0;
-      if (effect === 'working') e = Math.exp(-(((orb.px[i] * 0.55 + orb.py[i] * 0.83 - sweep) / 0.22) ** 2)) * clamp((f - 0.35) / 0.3);
-      else if (effect === 'lighthouse') { let d = Math.atan2(orb.py[i], orb.px[i]) - beam; d = Math.atan2(Math.sin(d), Math.cos(d)); e = Math.exp(-((d / 0.4) ** 2)) * clamp((f - 0.4) / 0.3); alpha *= 0.6; }
-      else if (effect === 'reasoning') { e = lit.get(i) || 0; alpha *= 0.6; }
-      if (lens) {
-        const d = Math.hypot(sx - lens[0], sy - lens[1]), LR = R * 0.5, m = d < LR ? (1 - (d / LR) ** 2) ** 2 * clamp((f - 0.4) / 0.3) : 0;
-        if (m) { sx += (sx - lens[0]) * 0.35 * m; sy += (sy - lens[1]) * 0.35 * m; e = Math.max(e, m); }
+      // Click / tap radial shockwaves across the space
+      for (const p of orb.pulses) {
+        const age = t - p.t0, rad = age * Math.max(W, H) * 0.55;
+        const rx = hx + orb.dx[i] - p.x, ry = hy + orb.dy[i] - p.y, d = Math.hypot(rx, ry);
+        const ring = Math.abs(d - rad);
+        if (ring < 75 && d > 0.1) {
+          const k = (1 - ring / 75) * (1 - age / 1.8) * 1.65;
+          orb.vx[i] += (rx / d) * k; orb.vy[i] += (ry / d) * k;
+        }
       }
-      size *= 1 + 0.8 * e; alpha += (1 - alpha) * e;
-      const head = effect === 'reasoning' && i === orb.trail[orb.trail.length - 1];
-      ctx.globalAlpha = alpha * appear; ctx.fillStyle = head ? col.accent : col.ink;
-      dot(sx, sy, head ? size * 1.5 : size); ctx.fill();
+      orb.vx[i] = (orb.vx[i] - orb.dx[i] * 0.018) * 0.88;
+      orb.vy[i] = (orb.vy[i] - orb.dy[i] * 0.018) * 0.88;
+      orb.dx[i] += orb.vx[i]; orb.dy[i] += orb.vy[i];
+
+      const x = hx + orb.dx[i], y = hy + orb.dy[i];
+      orb.x[i] = x; orb.y[i] = y;
+      const c = clamp(gap(x, y) / (44 * orb.j[i]));
+      orb.clr[i] = orb.fl[i] + (1 - orb.fl[i]) * c * c * (3 - 2 * c);
     }
+
+    // Continuous data → scan → insight lifecycle
+    if (live) {
+      if (!orb.ins && t >= orb.nextIns) orb.ins = newOrbInsight(t);
+      if (orb.ins && t - orb.ins.t0 > 7.2) { orb.ins = null; orb.nextIns = t + 0.65; }
+    } else if (!orb.ins) {
+      orb.ins = newOrbInsight(57);
+    }
+
+    const ins = orb.ins;
+    let insAge = 0, insFade = 0, insLit = 0, scanR = -1, scanStrength = 0;
+    if (ins) {
+      insAge = live ? (t - ins.t0) : 3.8;
+      insFade = live ? (1 - clamp((insAge - 6.1) / 1.1)) : 1;
+      insLit = ease(clamp((insAge - 1.1 - ins.links.length * 0.24) / 0.65));
+      if (live && insAge < 2.2) {
+        const sp = ease(clamp(insAge / 2.0));
+        scanR = sp * ins.R * 1.35;
+        scanStrength = (1 - sp * 0.85) * 0.9;
+      }
+    }
+
+    // Draw emerging insight links beneath the nodes
+    if (ins && insFade > 0.01) {
+      ctx.strokeStyle = col.ink; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+      ins.links.forEach(([a, b], idx) => {
+        const k = live ? ease(clamp((insAge - 0.65 - idx * 0.24) / 0.45)) : 1;
+        if (!k || !clearLine(orb.x[a], orb.y[a], orb.x[b], orb.y[b])) return;
+        ctx.globalAlpha = 0.68 * insFade * appear;
+        ctx.beginPath();
+        ctx.moveTo(orb.x[a], orb.y[a]);
+        ctx.lineTo(orb.x[a] + (orb.x[b] - orb.x[a]) * k, orb.y[a] + (orb.y[b] - orb.y[a]) * k);
+        ctx.stroke();
+      });
+    }
+
+    // Draw all full-space data points with depth shading, scan glow, cursor halo, and insight highlight
+    for (let i = 0; i < n; i++) {
+      const x = orb.x[i], y = orb.y[i], z = orb.z[i];
+      let boost = 0;
+
+      // Soft radial scan wave passing through the raw data before insight locks in
+      if (scanR > 0) {
+        const sd = Math.hypot(x - ins.sx, y - ins.sy);
+        const ring = Math.abs(sd - scanR);
+        if (ring < 64) boost = Math.max(boost, (1 - ring / 64) ** 2 * scanStrength);
+      }
+
+      // Subtle tactile halo swell around the pointer rim
+      if (near) {
+        const pd = Math.hypot(x - ptr.x, y - ptr.y);
+        if (pd < PR * 1.25) {
+          const halo = Math.exp(-(((pd - PR * 0.62) / (PR * 0.35)) ** 2)) * ptr.k * 0.85;
+          boost = Math.max(boost, halo);
+        }
+      }
+
+      const isMember = ins && ins.members.has(i) && insFade > 0.01;
+      const isHub = ins && i === ins.hub && insFade > 0.01;
+      if (isMember) boost = Math.max(boost, clamp((insAge - 0.5) / 0.5) * insFade * 0.85);
+
+      let r = (1.1 + 1.65 * z) * (1 + 0.55 * boost);
+      let alpha = 0.2 + 0.66 * z;
+      alpha = Math.min(1, alpha + (1 - alpha) * boost * 0.75) * orb.clr[i] * appear;
+      if (alpha < 0.02) continue;
+
+      if (isHub) {
+        const hr = Math.max(2.6, r) + 2.2 * insLit;
+        ctx.globalAlpha = Math.max(alpha, clamp(insAge / 0.5) * insFade) * orb.clr[i] * appear;
+        ctx.fillStyle = col.ink;
+        dot(x, y, hr); ctx.fill();
+        if (insLit > 0.01) {
+          ctx.globalAlpha = insLit * insFade * orb.clr[i] * appear;
+          ctx.fillStyle = col.accent;
+          dot(x, y, hr); ctx.fill();
+        }
+        continue;
+      }
+
+      if (isMember) r = Math.max(r, 2.5);
+      ctx.fillStyle = z > 0.52 || boost > 0.32 || isMember ? col.ink : col.muted;
+      ctx.globalAlpha = alpha;
+      dot(x, y, r);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
   // Each visit draws the plot in one of four styles: ASCII grid, ASCII glyphs, dots, or orb.
-  const mode = ['grid', 'glyph', 'dots', 'orb'][Math.random() * 4 | 0];
+  // Supports ?mode=grid|glyph|dots|orb for direct previewing.
+  const MODES = ['grid', 'glyph', 'dots', 'orb'];
+  const requestedMode = new URLSearchParams(location.search).get('mode');
+  const mode = MODES.includes(requestedMode) ? requestedMode : MODES[Math.random() * MODES.length | 0];
   const FONT = '500 12px "Martian Mono", monospace';
   let cw = 7.5;
   const CH = 15;
+  let gridCols = 0, gridRows = 0, gridDens = null, gridCls = null;
+  const gridOver = new Map();
   const ptr = { x: 0, y: 0, lx: 0, ly: 0, v: 0, on: false, k: 0, b: 0, px: 0, py: 0 };   // mouse or finger; k fades it in and out
 
   // The field looks like a 2-D embedding: curved strands with dense middles and sparse tails,
@@ -264,6 +448,7 @@ footer {
   // Each group has its own marker, like classes in a scatter plot.
   function makeField() {
     const n = Math.min(1100, Math.max(300, (W * H) / 900 | 0));
+    pts = []; groups = [];
     const add = (g, u, off, mark) => pts.push({ g, u, off, mark, sx: rand(), sy: rand(), d: rand() * 0.6, j: 0.6 + rand(), fl: 0.04 + rand() * 0.18 });
     const pick = (main) => (rand() < 0.7 ? main : 'dot');
     // Strands, bridges and cores are placed away from the text: each one tries up to 40 random
@@ -352,6 +537,10 @@ footer {
       const r = document.createRange(); r.selectNodeContents(el);
       for (const b of r.getClientRects()) zones.push([b.left - c.left, b.top - c.top, b.right - c.left, b.bottom - c.top]);
     }
+    for (const el of document.querySelectorAll('nav .nav-links a')) {
+      const b = el.getBoundingClientRect();
+      zones.push([b.left - c.left, b.top - c.top, b.right - c.left, b.bottom - c.top]);
+    }
   }
   const gap = (x, y) => {   // distance from (x, y) to the nearest line of text; 0 inside one
     let d = Infinity;
@@ -413,10 +602,17 @@ footer {
 
   function draw(t, live) {
     ctx.clearRect(0, 0, W, H);
-    for (const g of groups) shape(g, t);
     ptr.k += ((live && ptr.on ? 1 : 0) - ptr.k) * 0.08;
     ptr.v += (Math.hypot(ptr.x - ptr.lx, ptr.y - ptr.ly) - ptr.v) * 0.5;   // pointer speed, px per frame
     ptr.lx = ptr.x; ptr.ly = ptr.y;
+
+    if (mode === 'orb') {
+      drawOrb(t, live);
+      ptr.b *= 0.8;
+      return;
+    }
+
+    for (const g of groups) shape(g, t);
     const PR = Math.max(90, Math.min(160, S * 0.18));
 
     for (let i = 0; i < pts.length; i++) {
@@ -444,7 +640,7 @@ footer {
     }
 
     ptr.b *= 0.8;
-    if (live && mode !== 'orb') {
+    if (live) {
       flash(t);
       flashes = flashes.filter((f) => t - f.t0 < 1.8);
       if (!insight && t >= nextInsight) insight = newInsight(t);
@@ -452,12 +648,10 @@ footer {
     }
     if (mode === 'grid' || mode === 'glyph') { (mode === 'grid' ? drawGrid : drawGlyphs)(t); ctx.globalAlpha = 1; return; }
 
-    if (mode === 'orb') drawOrb(t, live);
-
-    // Plot markers: one dot size, two shades, plus rings and crosses for two classes (not drawn in the orb style).
-    for (let i = 0; mode !== 'orb' && i < pts.length; i++) {
+    // Plot markers: one dot size, two shades, plus rings and crosses for two classes.
+    ctx.lineWidth = 1;
+    for (let i = 0; i < pts.length; i++) {
       const m = pts[i].mark, a = clamp((t - pts[i].d) / 0.6) * CLR[i], x = X[i], y = Y[i];
-      ctx.lineWidth = 1;
       if (m === 'dot') { ctx.globalAlpha = 0.6 * a; ctx.fillStyle = col.muted; dot(x, y, 1.4); ctx.fill(); }
       else if (m === 'ink') { ctx.globalAlpha = 0.9 * a; ctx.fillStyle = col.ink; dot(x, y, 1.4); ctx.fill(); }
       else if (m === 'ring') { ctx.globalAlpha = 0.9 * a; ctx.strokeStyle = col.ink; dot(x, y, 2.3); ctx.stroke(); }
@@ -491,10 +685,9 @@ footer {
       if (lit) { ctx.globalAlpha = lit * fade; ctx.fillStyle = col.accent; ctx.fill(); }
     }
 
-    // The point nearest the pointer gets a small ring (the orb style shows the pointer with the orb instead).
-    if (ptr.k > 0.01 && mode !== 'orb') {
-      let best = -1, bd = 70 * 70;
-      for (let i = 0; i < pts.length; i++) { const d = (X[i] - ptr.x) ** 2 + (Y[i] - ptr.y) ** 2; if (d < bd) { bd = d; best = i; } }
+    // The point nearest the pointer gets a small ring (skipping faded points under text).
+    if (ptr.k > 0.01) {
+      const best = nearestToPointer();
       if (best >= 0) {
         const x = X[best], y = Y[best];
         ctx.globalAlpha = ptr.k; ctx.strokeStyle = col.ink; ctx.lineWidth = 1.25; dot(x, y, 6); ctx.stroke();
@@ -524,16 +717,34 @@ footer {
   };
   const nearestToPointer = () => {
     let best = -1, bd = 70 * 70;
-    for (let i = 0; i < pts.length; i++) { const d = (X[i] - ptr.x) ** 2 + (Y[i] - ptr.y) ** 2; if (d < bd) { bd = d; best = i; } }
+    for (let i = 0; i < pts.length; i++) {
+      if (CLR[i] < 0.5) continue;
+      const d = (X[i] - ptr.x) ** 2 + (Y[i] - ptr.y) ** 2;
+      if (d < bd) { bd = d; best = i; }
+    }
     return best;
   };
 
+  function sizeGrid() {
+    ctx.font = FONT;
+    cw = ctx.measureText('0').width || 7.5;
+    gridCols = Math.ceil(W / cw);
+    gridRows = Math.ceil(H / CH);
+    const N = gridCols * gridRows;
+    if (!gridDens || gridDens.length !== N) {
+      gridDens = new Float32Array(N);
+      gridCls = new Uint8Array(N);
+    }
+  }
+
   // Grid: the plot drawn on a character grid; denser cells get heavier characters.
   function drawGrid(t) {
-    ctx.font = FONT; cw = ctx.measureText('0').width;
+    if (!gridDens) sizeGrid();
+    ctx.font = FONT;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const cols = Math.ceil(W / cw), rows = Math.ceil(H / CH), N = cols * rows;
-    const dens = new Float32Array(N), cls = new Uint8Array(N), over = new Map();
+    const cols = gridCols, rows = gridRows, N = cols * rows;
+    const dens = gridDens, cls = gridCls, over = gridOver;
+    dens.fill(0); cls.fill(0); over.clear();
     const cell = (x, y) => { const c = x / cw | 0, r = y / CH | 0; return c < 0 || r < 0 || c >= cols || r >= rows ? -1 : r * cols + c; };
     const CLS = { dot: 0, ink: 1, ring: 2, cross: 3 };
     for (let i = 0; i < pts.length; i++) {
@@ -545,8 +756,17 @@ footer {
     }
     const { lines, marks } = insightParts(t);
     for (const [x0, y0, x1, y1, p, a] of lines) {
-      const ch = slopeChar(x1 - x0, y1 - y0), n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (cw * 0.7));
-      for (let s = 0; s <= n * p; s++) { const k = cell(x0 + (x1 - x0) * s / n, y0 + (y1 - y0) * s / n); if (k >= 0 && !(over.get(k)?.[1] > a)) over.set(k, [ch, a, col.ink]); }
+      const ch = slopeChar(x1 - x0, y1 - y0);
+      const c0 = x0 / cw | 0, r0 = y0 / CH | 0;
+      const c1 = (x0 + (x1 - x0) * p) / cw | 0, r1 = (y0 + (y1 - y0) * p) / CH | 0;
+      const steps = Math.max(Math.abs(c1 - c0), Math.abs(r1 - r0));
+      for (let s = 0; s <= steps; s++) {
+        const c = steps ? Math.round(c0 + (c1 - c0) * s / steps) : c0;
+        const r = steps ? Math.round(r0 + (r1 - r0) * s / steps) : r0;
+        if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
+        const k = r * cols + c;
+        if (!(over.get(k)?.[1] > a)) over.set(k, [ch, a, col.ink]);
+      }
     }
     for (const [x, y, ch, a, c] of marks) { const k = cell(x, y); if (k >= 0) over.set(k, [ch, a, c]); }
     let near = -1;
@@ -557,12 +777,13 @@ footer {
     for (let k = 0; k < N; k++) {
       const x = (k % cols + 0.5) * cw, y = ((k / cols | 0) + 0.5) * CH, o = over.get(k);
       if (o) { ctx.globalAlpha = o[1]; ctx.fillStyle = o[2]; ctx.fillText(o[0], x, y); continue; }
-      const d = dens[k]; if (d < 0.15) continue;
+      const d = dens[k]; if (d < 0.12) continue;
       let ch = d < 1.2 ? '.' : d < 2.2 ? ':' : d < 3.4 ? '+' : d < 5 ? '*' : '#';
       if (d < 2.2 && cls[k] === 2) ch = 'o';
       if (d < 2.2 && cls[k] === 3) ch = 'x';
       const ink = cls[k] > 0 || d >= 3.4;
-      ctx.globalAlpha = Math.min(1, 0.35 + d * 0.15); ctx.fillStyle = ink ? col.ink : col.muted;
+      ctx.globalAlpha = Math.min(1, d < 0.7 ? d * 0.45 : 0.31 + (d - 0.7) * 0.16);
+      ctx.fillStyle = ink ? col.ink : col.muted;
       ctx.fillText(ch, x, y);
     }
   }
@@ -571,7 +792,9 @@ footer {
   function drawGlyphs(t) {
     ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const CHAR = { dot: '.', ink: '*', ring: 'o', cross: 'x' };
+    const skip = insight ? new Set(insight.members) : null;
     for (let i = 0; i < pts.length; i++) {
+      if (skip && skip.has(i)) continue;
       const m = pts[i].mark, a = clamp((t - pts[i].d) / 0.6) * CLR[i];
       ctx.globalAlpha = (m === 'dot' ? 0.75 : 0.95) * a; ctx.fillStyle = m === 'dot' ? col.muted : col.ink;
       ctx.fillText(CHAR[m], X[i], Y[i]);
@@ -583,7 +806,8 @@ footer {
       ctx.globalAlpha = a;
       for (let s = 1; s < n * p; s++) ctx.fillText(ch, x0 + (x1 - x0) * s / n, y0 + (y1 - y0) * s / n);
     }
-    for (const [x, y, ch, a, c] of marks) { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.font = '500 14px "Martian Mono", monospace'; ctx.fillText(ch, x, y); }
+    ctx.font = '500 14px "Martian Mono", monospace';
+    for (const [x, y, ch, a, c] of marks) { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.fillText(ch, x, y); }
     ctx.font = FONT;
     if (ptr.k > 0.01) {
       const near = nearestToPointer();
@@ -598,8 +822,10 @@ footer {
   }
   function drawStill() {
     draw(60, false);
-    insight = insight || newInsight(57);
-    draw(60, false);
+    if (mode !== 'orb') {
+      insight = insight || newInsight(57);
+      draw(60, false);
+    }
   }
   function render() {
     if (still.matches) { cancelAnimationFrame(raf); raf = 0; drawStill(); }
@@ -607,13 +833,17 @@ footer {
   }
 
   new ResizeObserver(() => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = cv.clientWidth; H = cv.clientHeight; S = Math.min(W, H);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     measureZones();
-    if (!pts.length) makeField();
-    if (mode === 'orb') placeOrb();
+    if (mode === 'orb') makeOrbField();
+    else {
+      const targetN = Math.min(1100, Math.max(300, (W * H) / 900 | 0));
+      if (!pts.length || Math.abs(targetN - pts.length) > 80) makeField();
+      if (mode === 'grid') sizeGrid();
+    }
     insight = null;
     if (still.matches) drawStill();
   }).observe(page);
@@ -629,9 +859,9 @@ footer {
   };
   addEventListener('pointermove', place);
   // A click or tap gives one stronger, wider push from where it lands, on top of the gentle hover
-  // (and in the orb style, it spins the orb).
-  const press = () => { ptr.k = 1; ptr.b = 1; ptr.px = ptr.x; ptr.py = ptr.y; orb.spin += 0.05; };
-  addEventListener('pointerdown', (e) => { place(e); press(); });
+  // (and in the orb style, sends a radial shockwave across the space).
+  const press = () => { ptr.k = 1; ptr.b = 1; ptr.px = ptr.x; ptr.py = ptr.y; };
+  addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') { place(e); press(); } });
   addEventListener('pointercancel', () => { ptr.on = false; });
   // On phones a finger works like a hover: touch events keep coming during a swipe even after the
   // browser takes over the gesture, so the points follow the finger. Passive, so scroll and zoom still work.
@@ -644,7 +874,7 @@ footer {
   addEventListener('touchcancel', () => { ptr.on = false; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') ptr.on = false; });
 
-  document.fonts.ready.then(() => { measureZones(); if (mode === 'orb') placeOrb(); });
+  document.fonts.ready.then(() => { measureZones(); if (mode === 'orb') makeOrbField(); else if (mode === 'grid') sizeGrid(); });
   readColors();
   render();
 })();
