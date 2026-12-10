@@ -8,7 +8,7 @@
 <meta property="og:title" content="Hinuha Labs">
 <meta property="og:description" content="From data to insight.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://hinuha-labs.github.io/">
+<meta property="og:url" content="https://hinuhalabs.com/">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -147,8 +147,113 @@ footer {
   let col = {}, W = 0, H = 0, S = 0, start = 0, raf = 0, onScreen = true;
   let pts = [], groups = [], X, Y, DX, DY, VX, VY, CLR, zones = [];
   let insight = null, nextInsight = 3.4, flashes = [], lastFlash = 0;
-  // Each visit draws the plot in one of three styles: ASCII grid, ASCII glyphs, or dots.
-  const mode = ['grid', 'glyph', 'dots'][Math.random() * 3 | 0];
+  // ---- Orb style: a dotted 3D shape (sphere, torus or cube) that turns slowly. All dots are one colour; each
+  // dot's size and strength come from how far it faces the viewer, so front dots are large and dark and the back
+  // fades away. When idle it flows between shapes and takes turns with "thinking" effects. A pointer tilts it and
+  // magnifies the dots under it; a click or tap spins it.
+  const GOLD = Math.PI * (3 - Math.sqrt(5)), born = performance.now();
+  const orb = { cx: 0, cy: 0, R: 0, n: 0, yaw: 0, spin: 0, pitch: 0.35, turn: 0, shapes: [], cur: null, shape: 0, nb: null, trail: [], step: 0, idle: 0, px: null, py: null, pz: null, ord: null };
+  const unit = (v) => Math.max(-1, Math.min(1, v));
+  const byHeight = (a) => Float32Array.from(a.sort((p, q) => p[1] - q[1] || Math.atan2(p[2], p[0]) - Math.atan2(q[2], q[0])).flat());
+  function orbShapes(g) {
+    const n = 6 * g * g;
+    const sphere = Array.from({ length: n }, (_, i) => { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * GOLD; return [r * Math.cos(a), y, r * Math.sin(a)]; });
+    const torus = Array.from({ length: n }, (_, i) => {   // a neat grid: 6g columns around the ring, g rows around the tube
+      const u = 2 * Math.PI * (Math.floor(i / g) + (i % g) * 0.5 / g) / (6 * g), v = 2 * Math.PI * (i % g) / g, k = 0.72 + 0.3 * Math.cos(v);
+      return [k * Math.cos(u), 0.3 * Math.sin(v), k * Math.sin(u)];
+    });
+    const cube = [], h = 0.66;
+    for (let f = 0; f < 6; f++) for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) {
+      const u = ((i + 0.5) / g * 2 - 1) * h, v = ((j + 0.5) / g * 2 - 1) * h, w = f % 2 ? h : -h, ax = f >> 1;
+      cube.push(ax === 0 ? [w, u, v] : ax === 1 ? [u, w, v] : [u, v, w]);
+    }
+    return [sphere, torus, cube].map(byHeight);   // same dot count and order in every shape, so dots flow between them
+  }
+  function placeOrb() {   // the biggest open space: beside the text on wide screens, between text and footer on phones
+    const c = cv.getBoundingClientRect(), copy = document.querySelector('.copy').getBoundingClientRect(), foot = document.querySelector('footer').getBoundingClientRect();
+    if (W >= 760) { const left = copy.right - c.left + 32; orb.cx = (left + W) / 2; orb.cy = H / 2; orb.R = Math.min(H * 0.3, (W - left) * 0.36); }
+    else { const top = copy.bottom - c.top + 16, bottom = foot.top - c.top - 8; orb.cx = W / 2; orb.cy = (top + bottom) / 2; orb.R = Math.max(56, Math.min((bottom - top) * 0.42, W * 0.36)); }
+    const g = Math.max(7, Math.round(Math.sqrt(Math.min(1000, Math.max(300, orb.R * 4.5)) / 6))), n = 6 * g * g;
+    if (n === orb.n) return;
+    const first = performance.now() - born < 2000;   // still loading: start (again) from scattered dots
+    orb.n = n; orb.shapes = orbShapes(g); orb.cur = Float32Array.from(orb.shapes[orb.shape]);
+    if (first) for (let i = 0; i < n; i++) {   // on load the dots start scattered across the page and gather into the shape
+      orb.cur[3 * i] = (rand() * W - orb.cx) / orb.R; orb.cur[3 * i + 1] = (orb.cy - rand() * H) / orb.R; orb.cur[3 * i + 2] = rand() * 2 - 1;
+    }
+    orb.px = new Float32Array(n); orb.py = new Float32Array(n); orb.pz = new Float32Array(n);
+    orb.ord = Array.from({ length: n }, (_, i) => i); orb.nb = null; orb.trail = [];
+  }
+  function neighbours(P, n, k) {   // the k nearest dots to each dot, for the reasoning trail
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const best = [];
+      for (let j = 0; j < n; j++) {
+        if (j === i) continue;
+        const d = (P[3 * i] - P[3 * j]) ** 2 + (P[3 * i + 1] - P[3 * j + 1]) ** 2 + (P[3 * i + 2] - P[3 * j + 2]) ** 2;
+        if (best.length < k || d < best[best.length - 1][0]) { best.push([d, j]); best.sort((x, y) => x[0] - y[0]); if (best.length > k) best.pop(); }
+      }
+      out.push(best.map((e) => e[1]));
+    }
+    return out;
+  }
+  const EFFECTS = ['working', 'reasoning', 'searching', 'lighthouse'];
+  function drawOrb(t, live) {
+    if (!orb.n) return;
+    const n = orb.n, R = orb.R, P = orb.cur, near = live && ptr.k > 0.01;
+    if (near || !live) orb.idle = t;
+    const idle = t - orb.idle, slot = idle > 2 ? Math.floor((idle - 2) / 4) : -1;   // a new shape and effect every 4 s
+    const shape = slot < 0 ? orb.shape : slot % 3, effect = slot < 0 ? 'base' : EFFECTS[slot % 4];
+    if (shape !== orb.shape) { orb.shape = shape; orb.nb = null; orb.trail = []; }
+    const tgt = orb.shapes[shape];
+    const flow = !live ? 1 : t < 2.5 ? 0.03 : 0.06;   // a slower first gather, then quicker shape changes
+    for (let k = 0; k < n * 3; k++) P[k] += (tgt[k] - P[k]) * flow;
+    orb.spin *= 0.95;
+    if (live) orb.yaw += 0.006 + orb.spin;
+    const tp = 0.35 + (near ? unit((ptr.y - orb.cy) / H) * 0.5 : 0), tt = near ? unit((ptr.x - orb.cx) / W) * 0.7 : 0;
+    orb.pitch += (tp - orb.pitch) * 0.05; orb.turn += (tt - orb.turn) * 0.05;
+    const yaw = orb.yaw + orb.turn, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(orb.pitch), sp = Math.sin(orb.pitch);
+    for (let i = 0; i < n; i++) {
+      const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+      orb.px[i] = x1; orb.py[i] = y * cp - z1 * sp; orb.pz[i] = y * sp + z1 * cp;   // pz > 0 faces the viewer
+    }
+    // reasoning: a short lit trail steps from dot to neighbouring dot; its head is the one oxblood dot
+    const lit = new Map();
+    if (effect === 'reasoning' && live) {
+      if (!orb.nb) { orb.nb = neighbours(tgt, n, 6); let f = 0; for (let i = 1; i < n; i++) if (orb.pz[i] > orb.pz[f]) f = i; orb.trail = [f]; orb.step = t; }
+      while (t - orb.step > 0.22) {
+        orb.step += 0.22;
+        const head = orb.trail[orb.trail.length - 1];
+        let pick = orb.nb[head][0], score = -Infinity;
+        for (const j of orb.nb[head]) { const sc = orb.pz[j] + 0.35 * rand(); if (!orb.trail.includes(j) && sc > score) { score = sc; pick = j; } }
+        orb.trail.push(pick); if (orb.trail.length > 8) orb.trail.shift();
+      }
+      orb.trail.slice(-5).forEach((j, k, a) => lit.set(j, (k + 1) / a.length));
+    }
+    // a magnifier: under the pointer when it is over the orb, otherwise drifting during "searching"
+    let lens = null;
+    if (near && Math.hypot(ptr.x - orb.cx, ptr.y - orb.cy) < R * 1.15) lens = [ptr.x, ptr.y];
+    else if (effect === 'searching' && live) lens = [orb.cx + R * 0.5 * Math.cos(t * 0.7), orb.cy + R * 0.4 * Math.sin(t * 0.9)];
+    const sweep = -1.3 + 2.6 * ease((t % 2.4) / 2.4), beam = ((t * 2.4) % 6.2832) - Math.PI;
+    const base = R * 0.0085, appear = live ? clamp((t - 0.3) / 1.2) : 1, ord = orb.ord;
+    ord.sort((i, j) => orb.pz[i] - orb.pz[j]);   // back to front
+    for (const i of ord) {
+      const f = clamp((orb.pz[i] + 1) / 2);
+      let sx = orb.cx + orb.px[i] * R, sy = orb.cy - orb.py[i] * R, size = base * (0.5 + 1.4 * f), alpha = Math.max(0, (f - 0.3) / 0.7), e = 0;
+      if (effect === 'working') e = Math.exp(-(((orb.px[i] * 0.55 + orb.py[i] * 0.83 - sweep) / 0.22) ** 2)) * clamp((f - 0.35) / 0.3);
+      else if (effect === 'lighthouse') { let d = Math.atan2(orb.py[i], orb.px[i]) - beam; d = Math.atan2(Math.sin(d), Math.cos(d)); e = Math.exp(-((d / 0.4) ** 2)) * clamp((f - 0.4) / 0.3); alpha *= 0.6; }
+      else if (effect === 'reasoning') { e = lit.get(i) || 0; alpha *= 0.6; }
+      if (lens) {
+        const d = Math.hypot(sx - lens[0], sy - lens[1]), LR = R * 0.5, m = d < LR ? (1 - (d / LR) ** 2) ** 2 * clamp((f - 0.4) / 0.3) : 0;
+        if (m) { sx += (sx - lens[0]) * 0.35 * m; sy += (sy - lens[1]) * 0.35 * m; e = Math.max(e, m); }
+      }
+      size *= 1 + 0.8 * e; alpha += (1 - alpha) * e;
+      const head = effect === 'reasoning' && i === orb.trail[orb.trail.length - 1];
+      ctx.globalAlpha = alpha * appear; ctx.fillStyle = head ? col.accent : col.ink;
+      dot(sx, sy, head ? size * 1.5 : size); ctx.fill();
+    }
+  }
+  // Each visit draws the plot in one of four styles: ASCII grid, ASCII glyphs, dots, or orb.
+  const mode = ['grid', 'glyph', 'dots', 'orb'][Math.random() * 4 | 0];
   const FONT = '500 12px "Martian Mono", monospace';
   let cw = 7.5;
   const CH = 15;
@@ -339,22 +444,24 @@ footer {
     }
 
     ptr.b *= 0.8;
-    if (live) {
+    if (live && mode !== 'orb') {
       flash(t);
       flashes = flashes.filter((f) => t - f.t0 < 1.8);
       if (!insight && t >= nextInsight) insight = newInsight(t);
       if (insight && t - insight.t0 > 6) { insight = null; nextInsight = t + 0.6; }
     }
-    if (mode !== 'dots') { (mode === 'grid' ? drawGrid : drawGlyphs)(t); ctx.globalAlpha = 1; return; }
+    if (mode === 'grid' || mode === 'glyph') { (mode === 'grid' ? drawGrid : drawGlyphs)(t); ctx.globalAlpha = 1; return; }
 
-    // Plot markers: one dot size, two shades, plus rings and crosses for two classes.
-    ctx.lineWidth = 1;
-    for (let i = 0; i < pts.length; i++) {
+    if (mode === 'orb') drawOrb(t, live);
+
+    // Plot markers: one dot size, two shades, plus rings and crosses for two classes (not drawn in the orb style).
+    for (let i = 0; mode !== 'orb' && i < pts.length; i++) {
       const m = pts[i].mark, a = clamp((t - pts[i].d) / 0.6) * CLR[i], x = X[i], y = Y[i];
+      ctx.lineWidth = 1;
       if (m === 'dot') { ctx.globalAlpha = 0.6 * a; ctx.fillStyle = col.muted; dot(x, y, 1.4); ctx.fill(); }
       else if (m === 'ink') { ctx.globalAlpha = 0.9 * a; ctx.fillStyle = col.ink; dot(x, y, 1.4); ctx.fill(); }
       else if (m === 'ring') { ctx.globalAlpha = 0.9 * a; ctx.strokeStyle = col.ink; dot(x, y, 2.3); ctx.stroke(); }
-      else { ctx.globalAlpha = 0.9 * a; ctx.strokeStyle = col.ink; ctx.beginPath(); ctx.moveTo(x - 2.5, y); ctx.lineTo(x + 2.5, y); ctx.moveTo(x, y - 2.5); ctx.lineTo(x, y + 2.5); ctx.stroke(); }
+      else { const r = 2.5; ctx.globalAlpha = 0.9 * a; ctx.strokeStyle = col.ink; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.stroke(); }
     }
 
 
@@ -384,8 +491,8 @@ footer {
       if (lit) { ctx.globalAlpha = lit * fade; ctx.fillStyle = col.accent; ctx.fill(); }
     }
 
-    // The point nearest the pointer gets a small ring.
-    if (ptr.k > 0.01) {
+    // The point nearest the pointer gets a small ring (the orb style shows the pointer with the orb instead).
+    if (ptr.k > 0.01 && mode !== 'orb') {
       let best = -1, bd = 70 * 70;
       for (let i = 0; i < pts.length; i++) { const d = (X[i] - ptr.x) ** 2 + (Y[i] - ptr.y) ** 2; if (d < bd) { bd = d; best = i; } }
       if (best >= 0) {
@@ -506,6 +613,7 @@ footer {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     measureZones();
     if (!pts.length) makeField();
+    if (mode === 'orb') placeOrb();
     insight = null;
     if (still.matches) drawStill();
   }).observe(page);
@@ -520,8 +628,9 @@ footer {
     if (!ptr.on) { ptr.lx = ptr.x; ptr.ly = ptr.y; ptr.on = true; }   // no jump when the pointer arrives
   };
   addEventListener('pointermove', place);
-  // A click or tap gives one stronger, wider push from where it lands, on top of the gentle hover.
-  const press = () => { ptr.k = 1; ptr.b = 1; ptr.px = ptr.x; ptr.py = ptr.y; };
+  // A click or tap gives one stronger, wider push from where it lands, on top of the gentle hover
+  // (and in the orb style, it spins the orb).
+  const press = () => { ptr.k = 1; ptr.b = 1; ptr.px = ptr.x; ptr.py = ptr.y; orb.spin += 0.05; };
   addEventListener('pointerdown', (e) => { place(e); press(); });
   addEventListener('pointercancel', () => { ptr.on = false; });
   // On phones a finger works like a hover: touch events keep coming during a swipe even after the
@@ -535,7 +644,7 @@ footer {
   addEventListener('touchcancel', () => { ptr.on = false; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') ptr.on = false; });
 
-  document.fonts.ready.then(measureZones);
+  document.fonts.ready.then(() => { measureZones(); if (mode === 'orb') placeOrb(); });
   readColors();
   render();
 })();
