@@ -52,6 +52,11 @@
   color-scheme: dark;
 }
 
+/* Christmas colours, used only by the parol and the tree */
+:root { --pasko: #C8102E, #A86A00, #1B7A3D, #1F5FBF, #B02A78; }   /* red, gold, green, blue, pink */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pasko: #FF6B6B, #FFC94A, #5CCB7A, #6FB1FF, #FF8AC2; } }
+:root[data-theme="dark"] { --pasko: #FF6B6B, #FFC94A, #5CCB7A, #6FB1FF, #FF8AC2; }
+
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -71,7 +76,7 @@ body {
 .mark { display: block; flex: none; --m-line: var(--ink); --m-ring: var(--page); --m-hub: var(--ink); }
 
 nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; font: 500 15px/1 var(--mono); letter-spacing: -0.03em; }
+.brand { display: flex; align-items: center; gap: 6px; font: 500 15px/1 var(--mono); letter-spacing: -0.03em; }
 .nav-links { display: flex; align-items: center; gap: 2px; margin-right: -7px; }
 .nav-links a {
   display: inline-flex; align-items: center; justify-content: center;
@@ -118,6 +123,9 @@ footer {
   .entry .ipa, .entry .pos { font-size: 12px; }
   .entry dd { font-size: 12px; }
 }
+@media (max-width: 759px) {   /* Christmas: the text moves up so the lantern has room below it */
+  .pasko .hero { align-items: flex-start; }
+}
 </style>
 <script defer src="https://parola.ruzcko.com/p.js"></script>
 </head>
@@ -135,7 +143,7 @@ footer {
 <canvas id="cloud" aria-hidden="true"></canvas>
 <main class="wrap sheet">
   <nav>
-    <span class="brand"><svg class="mark" width="28" height="28" aria-hidden="true"><use href="#m8"/></svg>Hinuha Labs</span>
+    <span class="brand"><svg class="mark" width="22.5" height="22.5" style="--m-sw:5" aria-hidden="true"><use href="#m8"/></svg>Hinuha Labs</span>
     <div class="nav-links" aria-label="Links">
       <a href="https://instagram.com/hinuhalabs" target="_blank" rel="noopener noreferrer" aria-label="Instagram (@hinuhalabs)" title="Instagram">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/><line x1="16.5" y1="7.5" x2="16.5" y2="7.501"/></svg>
@@ -432,10 +440,16 @@ footer {
     ctx.globalAlpha = 1;
   }
   // Each visit draws the plot in one of four styles: ASCII grid, ASCII glyphs, dots, or orb.
-  // Supports ?mode=grid|glyph|dots|orb for direct previewing.
+  // Until the end of 30 December 2026 (Manila time) each visit shows a Christmas parol, tree or church (simbahan) instead.
+  // Supports ?mode=grid|glyph|dots|orb|parol|tree|simbahan for direct previewing.
   const MODES = ['grid', 'glyph', 'dots', 'orb'];
+  const PASKO = ['parol', 'tree', 'simbahan'];
   const requestedMode = new URLSearchParams(location.search).get('mode');
-  const mode = MODES.includes(requestedMode) ? requestedMode : MODES[Math.random() * MODES.length | 0];
+  const mode = [...MODES, ...PASKO].includes(requestedMode) ? requestedMode
+    : Date.now() < Date.parse('2026-12-31T00:00:00+08:00') ? PASKO[Math.random() * PASKO.length | 0]
+    : MODES[Math.random() * MODES.length | 0];
+  const pasko = PASKO.includes(mode);
+  document.documentElement.classList.toggle('pasko', pasko);
   const FONT = '500 12px "Martian Mono", monospace';
   let cw = 7.5;
   const CH = 15;
@@ -551,7 +565,8 @@ footer {
 
   const readColors = () => {
     const s = getComputedStyle(document.documentElement);
-    col = { ink: s.getPropertyValue('--ink').trim(), muted: s.getPropertyValue('--muted').trim(), accent: s.getPropertyValue('--accent').trim() };
+    col = { ink: s.getPropertyValue('--ink').trim(), muted: s.getPropertyValue('--muted').trim(), accent: s.getPropertyValue('--accent').trim(),
+      pasko: s.getPropertyValue('--pasko').split(',').map((c) => c.trim()) };
   };
   const dot = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); };
   const nearest = (i, k, R) => {
@@ -606,8 +621,8 @@ footer {
     ptr.v += (Math.hypot(ptr.x - ptr.lx, ptr.y - ptr.ly) - ptr.v) * 0.5;   // pointer speed, px per frame
     ptr.lx = ptr.x; ptr.ly = ptr.y;
 
-    if (mode === 'orb') {
-      drawOrb(t, live);
+    if (mode === 'orb' || pasko) {
+      (pasko ? drawPasko : drawOrb)(t, live);
       ptr.b *= 0.8;
       return;
     }
@@ -815,6 +830,184 @@ footer {
     }
   }
 
+  // ---- Christmas: a parol (star lantern), a tree or a church, drawn in characters ----
+  // Each character is a point with a home in the shape. It gathers there on load, and the pointer
+  // pushes it the same way as in the other styles.
+  let xmas = null;
+  const WISHES = Date.now() < Date.parse('2026-12-26T00:00:00+08:00')   // Christmas greetings through 25 December
+    ? ['Maligayang Pasko!', 'Merry Christmas!'] : ['Maligayang Kapaskuhan!', 'Happy Holidays!'];
+  const CHURCH = String.raw`
+                 |
+                -+-
+                 |
+               .-^-.                      +
+             .'     '.                    |
+           .'   .-.   '.                .-^-.
+          /    ( * )    \             .'     '.
+        _/      '-'      \_          /         \
+    .--'-------------------'--.      ===========
+   =============================     | .-----. |
+   ||     ||           ||     ||     | | /^\ | |
+   || .-. ||     *     || .-. ||     | |/___\| |
+   || |#| ||  *******  || |#| ||     | |     | |
+   || |#| ||   *****   || |#| ||     | |     | |
+   || '-' ||   *   *   || '-' ||    =============
+   ||     ||           ||     ||    |   .---.   |
+  ===============================   |   |###|   |
+   oo    ooo    ooo    ooo    oo    |   |###|   |
+   ||oooo ||oooo   oooo|| oooo||    |   '---'   |
+   ||     ||  .-----.  ||     ||    =============
+   || .-. || /:::::::\ || .-. ||    |   .---.   |
+   || |#| || |:::::::| || |#| ||    |   |###|   |
+   || |#| || |:::::::| || |#| ||    |   |###|   |
+   || '-' || |:::::::| || '-' ||    |   |###|   |
+   ||     || |:::::::| ||     ||    |   '---'   |
+ ================================= ===============
+==================================================`.slice(1).split('\n');
+
+  function makePasko() {
+    const c = cv.getBoundingClientRect(), wide = W >= 760;
+    const foot = document.querySelector('footer').getBoundingClientRect().top - c.top;
+    let right = 0, low = 0;
+    for (const el of document.querySelectorAll('.copy > *')) {
+      const r = document.createRange(); r.selectNodeContents(el);
+      for (const b of r.getClientRects()) { right = Math.max(right, b.right - c.left); low = Math.max(low, b.bottom - c.top); }
+    }
+    const left = wide ? right + 32 : 16, top = wide ? 88 : low + 20, bottom = foot - 16, edge = W - (wide ? 40 : 16);
+    const R = Math.max(60, Math.min((edge - left) / 2.1, (bottom - top) / 2.75, 270));
+    const size = mode === 'simbahan' ? Math.min(14, R / 16.7) : Math.max(7.5, Math.min(12, R / 17)), font = `500 ${size}px "Martian Mono", monospace`;
+    ctx.font = font;
+    const gw = ctx.measureText('0').width, gh = size * 1.25;
+    const cells = new Map();
+    const put = (x, y, ch, o) => {
+      const q = Math.round(x / gw), r = Math.round(y / gh);
+      cells.set(q + ',' + r, { x: q * gw, y: r * gh, ch, ...o });
+    };
+    const line = (x0, y0, x1, y1, o) => {
+      const n = Math.ceil(Math.max(Math.abs(x1 - x0) / gw, Math.abs(y1 - y0) / gh)), ch = slopeChar(x1 - x0, y1 - y0);
+      for (let k = 0; k <= n; k++) put(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, ch, o);
+    };
+
+    if (mode === 'parol') {
+      const v = Array.from({ length: 10 }, (_, k) => {
+        const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 0.42 * R : R * 0.93;
+        return [Math.cos(a) * r, Math.sin(a) * r];
+      });
+      const side = (x, y, a, b) => (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+      const nx = Math.ceil(R / gw), ny = Math.ceil(R / gh);
+      for (let r = -ny; r <= ny; r++) for (let q = -nx; q <= nx; q++) {   // paper: ten folded facets, light and dark in turn
+        if (Math.abs(q) + Math.abs(r) < 2) continue;   // room for the hub
+        const x = q * gw, y = r * gh, k = Math.floor(((Math.atan2(y, x) + Math.PI / 2 + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 5)) % 10;
+        if (side(x, y, v[k], v[(k + 1) % 10]) > 0) put(x, y, '', { kind: 'paper', lit: k % 2, arm: (k + 1) % 10 >> 1, r: Math.hypot(x, y) / R });
+      }
+      // The hoop and the frame are drawn on the right and mirrored, so both halves match on the grid.
+      const half = Math.round(Math.PI * R / (gh * 1.15) / 5) * 5;
+      for (let k = 0; k <= half; k++) {   // the hoop, a string of bulbs
+        const a = k / half * Math.PI - Math.PI / 2, x = Math.cos(a) * R, y = Math.sin(a) * R;
+        put(-x, y, 'o', { kind: 'bulb', k: 2 * half - k }); put(x, y, 'o', { kind: 'bulb', k });
+      }
+      for (let k = 0; k < 5; k++) line(...v[k], ...v[k + 1], { kind: 'frame' });
+      for (const p of [...cells.values()]) if (p.kind === 'frame') put(-p.x, p.y, { '/': '\\', '\\': '/' }[p.ch] || p.ch, { kind: 'frame' });
+      put(...v[0], '^', { kind: 'frame' }); put(...v[5], '^', { kind: 'frame' });
+      line(0, -R - gh, 0, -1.22 * R, { kind: 'frame' });
+      for (const k of [4, 6]) for (let q = -2; q <= 2; q++) {   // two tassels
+        const n = Math.round(0.4 * R / gh) - Math.abs(q);
+        for (let r = 1; r <= n; r++) put(v[k][0] + q * gw, v[k][1] + r * gh, r === 1 ? '=' : r === n ? "'" : q % 2 ? ':' : '|', { kind: 'tail' });
+      }
+      put(0, 0, '@', { kind: 'hub' });
+    } else if (mode === 'simbahan') {
+      const KIND = { '#': 'window', ':': 'door', 'o': 'bulb', '*': 'lantern', '+': 'gold', '^': 'gold' };
+      CHURCH.forEach((row, r) => [...row].forEach((ch, q) => {
+        const cross = (r < 3 && q < 35) || (r < 5 && q > 34), bell = (r === 10 || r === 11) && q > 39 && q < 45;
+        if (ch !== ' ') put((q - 24.5) * gw, R + (r - CHURCH.length) * gh, ch, { kind: cross || bell ? 'gold' : KIND[ch] || 'stone', k: q, r: Math.hypot(q - 17, (r - 12.5) * 1.8) / 4 });
+      }));
+    } else {
+      const n = Math.round(1.5 * R * R / (gw * gh));
+      for (let k = 0; k < n; k++) {   // needles on a cone, evenly spread by the golden angle
+        const h = Math.sqrt((k + 0.5) / n);
+        cells.set('n' + k, { kind: 'needle', h, a: k * 2.39996 });
+      }
+      for (let k = 0; k < 90; k++) { const h = Math.sqrt((k + 2) / 92); cells.set('g' + k, { kind: 'light', h, a: h * 6 * 2 * Math.PI, k }); }
+      for (let r = 0; r < 0.2 * R / gh; r++) for (let q = -2; q <= 2; q++) put(q * gw, 0.98 * R + r * gh, '#', { kind: 'trunk' });
+      ['*', '***', '*********', '*****', '**   **'].forEach((row, r, all) => [...row].forEach((ch, q) => {   // the star on top
+        if (ch === '*') cells.set('s' + r + '-' + q, { x: (q - (row.length - 1) / 2) * gw, y: -0.88 * R + (r - all.length + 0.5) * gh, ch, kind: 'star' });
+      }));
+    }
+    const wy = Math.ceil((mode === 'tree' ? 1.38 : mode === 'parol' ? 1.36 : 1.2) * R / gh) * gh;
+    ctx.font = FONT;
+    const ww = ctx.measureText('0').width * 1.05;   // the greeting stays at 12 px on phones
+    for (let k = 0; k < Math.max(...WISHES.map((w) => w.length)); k++) cells.set('w' + k, { k, ww, y: wy, kind: 'wish' });
+
+    const list = [...cells.values()].map((p) => ({ ...p, sx: rand() * W, sy: rand() * H, d: rand() * 0.6, dx: 0, dy: 0, vx: 0, vy: 0 }));
+    const snow = Array.from({ length: Math.min(150, W * H / 7000 | 0) }, () => ({ x: rand() * W, y: rand() * H, v: 9 + rand() * 14, ph: rand() * 6.28, ch: '..+*'[rand() * 4 | 0], j: 0.6 + rand() }));
+    xmas = { list, snow, R, gw, gh, wy, font, cx: (left + edge) / 2, cy: (top + bottom) / 2 - 0.1 * R };
+  }
+
+  function drawPasko(t, live) {
+    if (!xmas) return;
+    const { list, snow, R, gw, gh, wy, font, cx, cy } = xmas, PR = Math.max(90, Math.min(160, S * 0.18));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+    ctx.font = FONT; ctx.fillStyle = col.muted;
+    for (const f of snow) {
+      const x = f.x + Math.sin(t * 0.5 + f.ph) * 10, y = (f.y + t * f.v) % (H + 20) - 10;
+      if (Math.hypot(x - cx, (y - cy) * 0.8) < R * 1.12 || (Math.abs(x - cx) < 104 && Math.abs(y - cy - wy) < 16)) continue;
+      ctx.globalAlpha = 0.65 * clamp((gap(x, y) - 6) / (40 * f.j)) * clamp(t);
+      ctx.fillText(f.ch, x, y);
+    }
+
+    ctx.font = font;
+    const [red, gold, green] = col.pasko, hue = (k) => col.pasko[((k % 5) + 5) % 5];
+    const sway = Math.sin(t * 0.8) * 0.025;
+    for (const p of list) {
+      let x = p.x, y = p.y, ch = p.ch, a = 0.95, c = col.ink;
+      if (p.kind === 'needle' || p.kind === 'light') {   // the cone turns slowly; its far side is fainter
+        const rot = p.a + t * 0.35, z = Math.sin(rot), rr = p.h * 0.78 * R;
+        x = Math.round(Math.cos(rot) * rr / gw) * gw; y = Math.round((-0.88 * R + 1.78 * R * p.h + z * rr * 0.12) / gh) * gh;
+        if (p.kind === 'light') { if (z < 0) continue; ch = Math.sin(t * 2.4 + p.k * 1.9) > 0 ? 'O' : 'o'; c = hue(p.k); }
+        else { ch = z > 0.45 ? '+' : z > -0.2 ? ':' : '.'; a = 0.45 + 0.27 * (z + 1); c = green; }
+      } else if (mode === 'parol' && p.kind !== 'wish') x += sway * (y + 1.22 * R) + (p.kind === 'tail' ? Math.sin(t * 1.3 + y * 0.03) * 2 : 0);
+      if (p.kind === 'paper') {   // light spreads outward from the centre
+        const b = 0.5 + 0.5 * Math.sin(p.r * 9 - t * 1.7), k = (p.lit ? 2.2 : 0.2) + b * 1.7;
+        ch = '.:+*#'[Math.min(4, k | 0)]; a = p.lit ? 0.8 + 0.2 * b : 0.65 + 0.25 * b;
+        c = hue(p.arm + Math.floor(p.r * 2.6 - t * 0.45));   // colours travel from the centre to the tips
+      }
+      if (p.kind === 'bulb') { const on = (p.k + (t * 2.5 | 0)) % 5 === 0; ch = on ? 'O' : 'o'; a = on ? 1 : 0.7; c = hue(p.k); }
+      if (p.kind === 'tail') c = p.ch === '=' ? gold : red;
+      if (p.kind === 'frame' || p.kind === 'trunk' || p.kind === 'gold') c = gold;
+      if (p.kind === 'star') { c = gold; a = 0.85 + 0.15 * Math.sin(t * 2 + p.x); }
+      if (p.kind === 'wish') {   // the greeting changes language letter by letter
+        const w = WISHES[Math.floor(Math.max(0, t - p.k * 0.06) / 5.5) % WISHES.length];
+        ch = w[p.k] || ' '; x = (p.k - (w.length - 1) / 2) * p.ww;
+      }
+      if (p.kind === 'stone') { c = col.muted; a = 1; }
+      if (p.kind === 'window') { c = gold; a = 0.8 + 0.2 * Math.sin(t * 3 + p.x); }   // candlelight
+      if (p.kind === 'door') { c = gold; a = 0.7 + 0.2 * Math.sin(t * 1.2 + p.y * 0.05); }
+      if (p.kind === 'lantern') c = hue(Math.floor(p.r * 2.6 - t * 0.8));
+      x += cx; y += cy;
+      const k = live ? ease(clamp((t - p.d) / 2.4)) : 1;
+      x = p.sx + (x - p.sx) * k; y = p.sy + (y - p.sy) * k;
+      if (live) {
+        const push = (px, py, rad, f) => {
+          const dx = x + p.dx - px, dy = y + p.dy - py, d = Math.hypot(dx, dy);
+          if (d < rad && d > 0.1) { const u = f * (1 - d / rad) ** 2; p.vx += dx / d * u; p.vy += dy / d * u; }
+        };
+        if (ptr.k > 0.01) push(ptr.x, ptr.y, PR, (0.02 + ptr.v * 0.04) * ptr.k);
+        if (ptr.b > 0.01) push(ptr.px, ptr.py, PR * 1.6, 2 * ptr.b);
+        p.vx = (p.vx - p.dx * 0.005) * 0.9; p.vy = (p.vy - p.dy * 0.005) * 0.9;
+        p.dx += p.vx; p.dy += p.vy; x += p.dx; y += p.dy;
+      }
+      ctx.globalAlpha = a * (live ? clamp((t - p.d) / 0.6) : 1) * (k < 1 ? clamp(gap(x, y) / 40) : 1);
+      if (p.kind === 'hub') {
+        ctx.fillStyle = red; ctx.font = font.replace(/[\d.]+px/, (s) => parseFloat(s) * 2.2 + 'px');
+        ctx.fillText(ch, x, y); ctx.font = font; continue;
+      }
+      ctx.font = p.kind === 'wish' ? FONT : font;
+      ctx.fillStyle = c; ctx.fillText(ch, x, y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function frame(now) {
     if (!start) start = now;
     draw((now - start) / 1000, true);
@@ -822,7 +1015,7 @@ footer {
   }
   function drawStill() {
     draw(60, false);
-    if (mode !== 'orb') {
+    if (mode !== 'orb' && !pasko) {
       insight = insight || newInsight(57);
       draw(60, false);
     }
@@ -839,6 +1032,7 @@ footer {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     measureZones();
     if (mode === 'orb') makeOrbField();
+    else if (pasko) makePasko();
     else {
       const targetN = Math.min(1100, Math.max(300, (W * H) / 900 | 0));
       if (!pts.length || Math.abs(targetN - pts.length) > 80) makeField();
@@ -874,7 +1068,7 @@ footer {
   addEventListener('touchcancel', () => { ptr.on = false; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') ptr.on = false; });
 
-  document.fonts.ready.then(() => { measureZones(); if (mode === 'orb') makeOrbField(); else if (mode === 'grid') sizeGrid(); });
+  document.fonts.ready.then(() => { measureZones(); if (mode === 'orb') makeOrbField(); else if (pasko) makePasko(); else if (mode === 'grid') sizeGrid(); if (still.matches) drawStill(); });
   readColors();
   render();
 })();
