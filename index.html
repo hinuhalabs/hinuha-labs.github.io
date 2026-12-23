@@ -52,7 +52,7 @@
   color-scheme: dark;
 }
 
-/* Christmas colours, used only by the parol and the tree */
+/* Festive colours, used only by the holiday scenes */
 :root { --pasko: #C8102E, #A86A00, #1B7A3D, #1F5FBF, #B02A78; }   /* red, gold, green, blue, pink */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pasko: #FF6B6B, #FFC94A, #5CCB7A, #6FB1FF, #FF8AC2; } }
 :root[data-theme="dark"] { --pasko: #FF6B6B, #FFC94A, #5CCB7A, #6FB1FF, #FF8AC2; }
@@ -123,8 +123,8 @@ footer {
   .entry .ipa, .entry .pos { font-size: 12px; }
   .entry dd { font-size: 12px; }
 }
-@media (max-width: 759px) {   /* Christmas: the text moves up so the lantern has room below it */
-  .pasko .hero { align-items: flex-start; }
+@media (max-width: 759px) {   /* holiday scenes: the text moves up so the drawing has room below it */
+  .holiday .hero { align-items: flex-start; }
 }
 </style>
 <script defer src="https://parola.ruzcko.com/p.js"></script>
@@ -440,16 +440,18 @@ footer {
     ctx.globalAlpha = 1;
   }
   // Each visit draws the plot in one of four styles: ASCII grid, ASCII glyphs, dots, or orb.
-  // Until the end of 30 December 2026 (Manila time) each visit shows a Christmas parol, tree or church (simbahan) instead.
-  // Supports ?mode=grid|glyph|dots|orb|parol|tree|simbahan for direct previewing.
+  // Until the end of 30 December 2026 (Manila time) each visit shows a Christmas parol, tree or church (simbahan) instead,
+  // and on 31 December and 1 January, fireworks.
+  // Supports ?mode=grid|glyph|dots|orb|parol|tree|simbahan|fireworks for direct previewing.
   const MODES = ['grid', 'glyph', 'dots', 'orb'];
   const PASKO = ['parol', 'tree', 'simbahan'];
   const requestedMode = new URLSearchParams(location.search).get('mode');
-  const mode = [...MODES, ...PASKO].includes(requestedMode) ? requestedMode
+  const mode = [...MODES, ...PASKO, 'fireworks'].includes(requestedMode) ? requestedMode
     : Date.now() < Date.parse('2026-12-31T00:00:00+08:00') ? PASKO[Math.random() * PASKO.length | 0]
+    : Date.now() < Date.parse('2027-01-02T00:00:00+08:00') ? 'fireworks'
     : MODES[Math.random() * MODES.length | 0];
-  const pasko = PASKO.includes(mode);
-  document.documentElement.classList.toggle('pasko', pasko);
+  const pasko = PASKO.includes(mode), fireworks = mode === 'fireworks';
+  document.documentElement.classList.toggle('holiday', pasko || fireworks);
   const FONT = '500 12px "Martian Mono", monospace';
   let cw = 7.5;
   const CH = 15;
@@ -621,8 +623,8 @@ footer {
     ptr.v += (Math.hypot(ptr.x - ptr.lx, ptr.y - ptr.ly) - ptr.v) * 0.5;   // pointer speed, px per frame
     ptr.lx = ptr.x; ptr.ly = ptr.y;
 
-    if (mode === 'orb' || pasko) {
-      (pasko ? drawPasko : drawOrb)(t, live);
+    if (mode === 'orb' || pasko || fireworks) {
+      (pasko ? drawPasko : fireworks ? drawFireworks : drawOrb)(t, live);
       ptr.b *= 0.8;
       return;
     }
@@ -865,7 +867,8 @@ footer {
  ================================= ===============
 ==================================================`.slice(1).split('\n');
 
-  function makePasko() {
+  // The open space for a holiday scene: beside the text on wide screens, between the text and the footer on phones.
+  function stage() {
     const c = cv.getBoundingClientRect(), wide = W >= 760;
     const foot = document.querySelector('footer').getBoundingClientRect().top - c.top;
     let right = 0, low = 0;
@@ -874,6 +877,11 @@ footer {
       for (const b of r.getClientRects()) { right = Math.max(right, b.right - c.left); low = Math.max(low, b.bottom - c.top); }
     }
     const left = wide ? right + 32 : 16, top = wide ? 88 : low + 20, bottom = foot - 16, edge = W - (wide ? 40 : 16);
+    return { left, top, bottom, edge };
+  }
+
+  function makePasko() {
+    const { left, top, bottom, edge } = stage();
     const R = Math.max(60, Math.min((edge - left) / 2.1, (bottom - top) / 2.75, 270));
     const size = mode === 'simbahan' ? Math.min(14, R / 16.7) : Math.max(7.5, Math.min(12, R / 17)), font = `500 ${size}px "Martian Mono", monospace`;
     ctx.font = font;
@@ -1008,14 +1016,114 @@ footer {
     ctx.globalAlpha = 1;
   }
 
+  // ---- New Year: fireworks drawn in characters ----
+  // A shell climbs from the bottom and opens into a ball, a ring or a willow of sparks. Sparks land on a
+  // character grid; where two meet, the brighter one shows. A click or tap opens one on the spot.
+  let sky = null, shells = [], nextShell = 0, now = 0;
+  const NEW_YEAR = ['Manigong Bagong Taon!', 'Happy New Year!'];
+  const CLIMB = 1.1;   // seconds from launch to burst
+
+  function makeFireworks() {
+    const { left, top, bottom, edge } = stage();
+    ctx.font = FONT;
+    sky = { left, top, edge, base: bottom, low: bottom - 34, wy: bottom - 10, cx: (left + edge) / 2, gw: ctx.measureText('0').width,
+      R: Math.max(70, Math.min((edge - left) * 0.36, (bottom - top) * 0.4, 230)) };
+    // The still picture for reduced motion: three shells, each caught at a different moment.
+    const w = edge - left, h = sky.low - top;
+    shells = still.matches ? [
+      shell(left + w * 0.36, top + h * 0.36, 60 - CLIMB - 0.75, sky.R * 0.95, 'ball', 0),
+      shell(left + w * 0.76, top + h * 0.3, 60 - CLIMB - 0.6, sky.R * 0.6, 'ring', 3),
+      shell(left + w * 0.7, top + h * 0.68, 60 - CLIMB - 0.9, sky.R * 0.65, 'willow', 1)] : [];
+  }
+
+  function shell(x, y, t0, R, kind = ['ball', 'ball', 'ring', 'willow'][rand() * 4 | 0], hue = rand() * 5 | 0) {
+    const sparks = [], turn = rand() * 6.28, tilt = 0.35 + rand() * 0.3;
+    const rays = (n, r, c, vary) => {   // streaks at even angles, each a slightly different length
+      for (let k = 0; k < n; k++) { const a = k / n * 6.2832 + turn, q = r * (1 - rand() * vary); sparks.push({ x: Math.cos(a) * q, y: Math.sin(a) * q, c, j: rand() }); }
+    };
+    if (kind === 'ring') {
+      for (let k = 0; k < 40; k++) {
+        const a = k / 40 * 6.2832, u = Math.cos(a), v = Math.sin(a) * tilt;
+        sparks.push({ x: u * Math.cos(turn) - v * Math.sin(turn), y: u * Math.sin(turn) + v * Math.cos(turn), c: hue, j: rand(), ring: true });
+      }
+      rays(14, 0.6, hue + 1, 0.2);
+    } else if (kind === 'willow') { rays(22, 1, 1, 0.25); rays(12, 0.55, 1, 0.3); }   // always gold
+    else { rays(26, 1, hue, 0.12); rays(14, 0.55, hue + 2, 0.2); }
+    return { x, y, t0, R, sparks, willow: kind === 'willow', life: kind === 'willow' ? 3.4 : 2.5 };
+  }
+
+  function launch(t) {   // of eight random spots, take the one farthest from the shells already up
+    const R = sky.R * (0.6 + rand() * 0.4), inset = R * 0.75;
+    let best = null, far = -1;
+    for (let k = 0; k < 8; k++) {
+      const x = sky.left + inset + rand() * Math.max(0, sky.edge - sky.left - 2 * inset), y = sky.top + inset + rand() * Math.max(0, sky.low - sky.top - 2 * inset);
+      const d = Math.min(1e4, ...shells.map((s) => Math.hypot(s.x - x, s.y - y)));
+      if (d > far) { far = d; best = [x, y]; }
+    }
+    shells.push(shell(...best, t, R));
+  }
+
+  function burstAt(x, y) {
+    if (sky && !still.matches && shells.length < 8 && gap(x, y) > 20) shells.push(shell(x, y, now - CLIMB, sky.R * 0.7));
+  }
+
+  function drawFireworks(t, live) {
+    if (!sky) return;
+    now = t;
+    const { gw, wy, cx } = sky, cells = new Map();
+    if (live && t > nextShell) { if (shells.length < 6) launch(t); nextShell = t + 0.7 + rand() * 0.8; }
+    shells = shells.filter((s) => t - s.t0 < CLIMB + s.life);
+
+    const put = (x, y, v, c, ch) => {   // v is brightness, 0 to 1
+      const q = Math.round(x / gw), r = Math.round(y / CH), key = q * 4096 + r, was = cells.get(key);
+      if (!was || was.v < v) cells.set(key, { x: q * gw, y: r * CH, v, c, ch });
+    };
+    for (const s of shells) {
+      const a = t - s.t0 - CLIMB;
+      if (a < 0) {   // climbing, slowing down as it nears the top
+        for (let k = 0; k < 6; k++) {
+          const u = (a + CLIMB) / CLIMB - k * 0.035;
+          if (u > 0) put(s.x, s.y + (sky.base - s.y) * (1 - u) ** 2, 0.95 - k * 0.14, 1, k === 0 ? '^' : k < 3 ? '|' : '.');
+        }
+        continue;
+      }
+      const fade = 1 - (a / s.life) ** 1.6, fall = (b) => s.R * (s.willow ? 0.1 : 0.045) * b * b;
+      const open = 1 - Math.exp(-(s.willow ? 2 : 2.8) * a), hollow = Math.min(0.9, a * (s.willow ? 0.25 : 0.5));
+      for (const p of s.sparks) {
+        if (a > s.life * 0.5 && Math.sin(t * 9 + p.j * 40) < -0.3) continue;   // sparks crackle out as they fall
+        const hx = p.x * s.R * open, hy = p.y * s.R * open, from = p.ring ? 0.93 : hollow;   // the streak runs from here to the head
+        const n = Math.ceil(Math.hypot(hx / gw, hy / CH) * (1 - from)) + 1;
+        for (let k = 0; k <= n; k++) {
+          const u = k / n, q = from + (1 - from) * u, v = fade * (0.25 + 0.75 * u);
+          const ch = k === n ? (fade > 0.6 ? '*' : fade > 0.3 ? '+' : '.') : v < 0.3 ? '.' : slopeChar(hx, hy + 2 * fall(a) * q);
+          put(s.x + hx * q, s.y + hy * q + fall(a) * q * q, k === n ? v + 0.1 : v, p.c, ch);
+        }
+      }
+    }
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = FONT;
+    for (const { x, y, v, c, ch } of cells.values()) {
+      if (Math.abs(x - cx) < 100 && Math.abs(y - wy) < 16) continue;   // room for the greeting
+      ctx.globalAlpha = Math.min(1, 0.3 + v) * clamp((gap(x, y) - 6) / 40);
+      ctx.fillStyle = col.pasko[c % 5];
+      ctx.fillText(ch, x, y);
+    }
+    ctx.fillStyle = col.ink;
+    const beat = live ? t % 5.5 : 2, wish = NEW_YEAR[live ? Math.floor(t / 5.5) % NEW_YEAR.length : 0];
+    ctx.globalAlpha = clamp(Math.min(beat, 5.5 - beat) / 0.5);   // the greeting fades from one language to the other
+    [...wish].forEach((ch, k) => ctx.fillText(ch, cx + (k - (wish.length - 1) / 2) * gw * 1.05, wy));
+    ctx.globalAlpha = 1;
+  }
+
   function frame(now) {
     if (!start) start = now;
     draw((now - start) / 1000, true);
     raf = onScreen && !document.hidden ? requestAnimationFrame(frame) : 0;
   }
   function drawStill() {
+    if (fireworks) makeFireworks();
     draw(60, false);
-    if (mode !== 'orb' && !pasko) {
+    if (mode !== 'orb' && !pasko && !fireworks) {
       insight = insight || newInsight(57);
       draw(60, false);
     }
@@ -1033,6 +1141,7 @@ footer {
     measureZones();
     if (mode === 'orb') makeOrbField();
     else if (pasko) makePasko();
+    else if (fireworks) makeFireworks();
     else {
       const targetN = Math.min(1100, Math.max(300, (W * H) / 900 | 0));
       if (!pts.length || Math.abs(targetN - pts.length) > 80) makeField();
@@ -1054,7 +1163,7 @@ footer {
   addEventListener('pointermove', place);
   // A click or tap gives one stronger, wider push from where it lands, on top of the gentle hover
   // (and in the orb style, sends a radial shockwave across the space).
-  const press = () => { ptr.k = 1; ptr.b = 1; ptr.px = ptr.x; ptr.py = ptr.y; };
+  const press = () => { ptr.k = 1; ptr.b = 1; ptr.px = ptr.x; ptr.py = ptr.y; if (fireworks) burstAt(ptr.x, ptr.y); };
   addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') { place(e); press(); } });
   addEventListener('pointercancel', () => { ptr.on = false; });
   // On phones a finger works like a hover: touch events keep coming during a swipe even after the
@@ -1068,7 +1177,7 @@ footer {
   addEventListener('touchcancel', () => { ptr.on = false; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') ptr.on = false; });
 
-  document.fonts.ready.then(() => { measureZones(); if (mode === 'orb') makeOrbField(); else if (pasko) makePasko(); else if (mode === 'grid') sizeGrid(); if (still.matches) drawStill(); });
+  document.fonts.ready.then(() => { measureZones(); if (mode === 'orb') makeOrbField(); else if (pasko) makePasko(); else if (fireworks) makeFireworks(); else if (mode === 'grid') sizeGrid(); if (still.matches) drawStill(); });
   readColors();
   render();
 })();
