@@ -135,12 +135,12 @@ footer {
 @media (max-width: 600px) {   /* phones: spacing in steps of 8 px; the footer entry steps down so it stays a quiet sign-off */
   .wrap { width: calc(100% - 32px); }
   .sheet { padding-top: 16px; }
-  nav { position: relative; gap: 8px; }
+  nav { gap: 4px; }
   .brand { flex: none; }
-  .nav-links { flex: 0 1 170px; }
+  .nav-links { flex: 0 1 193px; }
   .nav-links a { flex: 1; width: auto; }
-  .nav-links .mode { position: absolute; top: 100%; right: -13px; margin: 0; }   /* directly under the last icon */
-  .mode::before { left: 14px; top: 0; width: 16px; height: 1px; }
+  .nav-links .mode { flex: none; width: 34px; margin-left: 9px; }
+  .mode::before { left: -5px; }
   .hero { align-items: flex-start; padding-block: 40px 120px; }
   h1 { margin: 0 0 16px; }
   .lede { font-size: 16px; color: var(--muted); }
