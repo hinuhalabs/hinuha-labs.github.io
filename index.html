@@ -474,12 +474,12 @@ footer {
   }
   // Each visit draws the plot in one of four styles: ASCII grid, ASCII glyphs, dots, or orb.
   // On the holidays below, each visit shows one of that holiday's scenes instead (dates in Manila time, last day included).
-  // Supports ?mode=grid|glyph|dots|orb|parol|tree|simbahan|fireworks|newyear for direct previewing.
+  // Supports ?mode=grid|glyph|dots|orb|parol|tree|simbahan|countdown|fireworks|newyear for direct previewing (countdown also takes &left=seconds).
   const MODES = ['grid', 'glyph', 'dots', 'orb'];
   const HOLIDAYS = [
     { from: '2026-12-01', to: '2026-12-25', scenes: ['parol', 'tree', 'simbahan'], wishes: ['Maligayang Pasko!', 'Merry Christmas!'] },
-    { from: '2026-12-26', to: '2026-12-30', scenes: ['parol', 'tree', 'simbahan'], wishes: ['Maligayang Kapaskuhan!', 'Happy Holidays!'] },
-    { from: '2026-12-31', to: '2027-01-02', scenes: ['fireworks', 'newyear'], wishes: ['Manigong Bagong Taon!', 'Happy New Year!'] },
+    { from: '2026-12-26', to: '2026-12-31', scenes: ['countdown'], wishes: [] },
+    { from: '2027-01-01', to: '2027-01-02', scenes: ['fireworks', 'newyear'], wishes: ['Manigong Bagong Taon!', 'Happy New Year!'] },
   ];
   const requestedMode = new URLSearchParams(location.search).get('mode');
   const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
@@ -489,6 +489,13 @@ footer {
   const mode = options.includes(requestedMode) ? requestedMode : options[Math.random() * options.length | 0];
   const fireworks = mode === 'fireworks', pasko = !!showing && !fireworks;
   document.documentElement.classList.toggle('holiday', !!showing);
+  // The countdown shows the days left, then a clock on the last day (midnight in Manila).
+  const MIDNIGHT = Date.parse('2027-01-01T00:00:00+08:00'), fake = +new URLSearchParams(location.search).get('left') * 1000, born = Date.now();
+  const left = () => Math.max(0, fake ? fake - (Date.now() - born) : MIDNIGHT - Date.now()) / 1000;
+  const lastDay = left() <= 86400, days = Math.ceil(left() / 86400);
+  if (mode === 'countdown') showing.wishes = [lastDay ? 'Countdown to 2027' : `${days} days to 2027`];
+  const two = (n) => String(Math.floor(n)).padStart(2, '0');
+  const clock = () => { const s = left(); return lastDay ? two(s / 3600) + two(s / 60 % 60) + two(s % 60) : String(Math.ceil(s / 86400)); };
   const FONT = '500 12px "Martian Mono", monospace';
   let cw = 7.5;
   const CH = 15;
@@ -915,12 +922,13 @@ footer {
     return { left, top, bottom, edge };
   }
 
-  const DIGITS = { 0: '0e11111111110e', 2: '0e11010204081f', 7: '1f010204080808' };   // 5 x 7 dots, one hex pair per row
+  const DIGITS = { 0: '0e11111111110e', 1: '040c040404040e', 2: '0e11010204081f', 3: '1f02040201110e', 4: '02060a121f0202',
+    5: '1f101e0101110e', 6: '0608101e11110e', 7: '1f010204080808', 8: '0e11110e11110e', 9: '0e11110f01020c' };   // 5 x 7 dots, one hex pair per row
 
   function makePasko() {
     const { left, top, bottom, edge } = stage();
     const R = Math.max(60, Math.min((edge - left) / (W < 760 ? 2.4 : 2.1), (bottom - top) / 2.75, 270));
-    const size = mode === 'simbahan' || mode === 'newyear' ? Math.min(14, R / 16.7) : Math.max(7.5, Math.min(12, R / 17)), font = `500 ${size}px "Martian Mono", monospace`;
+    const size = mode === 'simbahan' || mode === 'newyear' || mode === 'countdown' ? Math.min(14, R / 16.7) : Math.max(7.5, Math.min(12, R / 17)), font = `500 ${size}px "Martian Mono", monospace`;
     ctx.font = font;
     const gw = ctx.measureText('0').width, gh = size * 1.25;
     const cells = new Map();
@@ -966,6 +974,15 @@ footer {
         const cross = (r < 3 && q < 35) || (r < 5 && q > 34), bell = r > 9 && r < 13 && q > 38 && q < 46;
         if (ch !== ' ') put((q - 24.5) * gw, R + (r - CHURCH.length) * gh, ch, { kind: bell ? 'bell' : cross ? 'gold' : KIND[ch] || 'stone', k: q, r: Math.hypot(q - 17, (r - 12.5) * 1.8) / 4 });
       }));
+    } else if (mode === 'countdown') {   // every dot of every digit has a place; the time decides which ones show
+      const row = (r) => R + (r - CHURCH.length) * gh, add = (i, x, y, w, h) => {
+        for (let r = 0; r < 7; r++) for (let q = 0; q < 5; q++) for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) put((x + q * w + a) * gw, row(y + r * h + b), '#', { kind: 'count', i, r, bit: 4 - q, on: 0 });
+      };
+      if (lastDay) {
+        [[0, -26.5], [1, -14.5], [2, 3.5], [3, 15.5]].forEach(([i, x]) => add(i, x, 7, 2, 1));
+        add(4, -10.5, 16, 2, 1); add(5, 1.5, 16, 2, 1);
+        for (const y of [9, 11]) for (const x of [-1, 0]) put(x * gw, row(y), '#', { kind: 'colon' });
+      } else { const n = clock().length; for (let i = 0; i < n; i++) add(i, (i - n / 2) * 24 + 2, 8, 4, 2); }
     } else if (mode === 'newyear') {
       const row = (r) => R + (r - CHURCH.length) * gh;
       [...'2027'].forEach((d, i) => { for (let r = 0; r < 7; r++) for (let q = 0; q < 10; q++) {
@@ -1017,7 +1034,7 @@ footer {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
     ctx.font = FONT; for (const f of snow) {
-      ctx.fillStyle = mode === 'newyear' ? col.pasko[Math.floor(f.ph * 0.79) % 5] : col.muted;
+      ctx.fillStyle = mode === 'newyear' || mode === 'countdown' ? col.pasko[Math.floor(f.ph * 0.79) % 5] : col.muted;
       let x = f.x + Math.sin(t * 0.5 + f.ph) * 10, y = (f.y + t * f.v) % (H + 20) - 10;
       if (live) { nudge(f, x, y, PR, 1.8); x += f.dx; y += f.dy; }
       const clear = Math.min(   // distance to the drawing and to the greeting; dust fades out before it reaches them
@@ -1045,6 +1062,8 @@ footer {
     const [red, gold, green] = col.pasko, hue = (k) => col.pasko[((k % 5) + 5) % 5];
     const sway = Math.sin(t * 0.8) * 0.025;
     const hook = list.find((p) => p.kind === 'bell' && p.ch === '^');
+    if (mode === 'countdown' && Math.ceil(left() / 86400) !== days) location.reload();   // midnight: the next day's number, or the fireworks
+    const shown = mode === 'countdown' ? clock() : '';
     for (const p of list) {
       let x = p.x, y = p.y, ch = p.ch, a = 0.95, c = col.ink, turn = 0;
       if (p.kind === 'needle' || p.kind === 'light') {   // the cone turns slowly; its far side is fainter
@@ -1066,8 +1085,15 @@ footer {
         const tw = live ? t : 3;   // still view: the first greeting in full
         // the greeting switches language, letter by letter
         const pad = Math.max(...showing.wishes.map((v) => v.length)), w = showing.wishes[Math.floor(Math.max(0, tw - p.k * 0.06) / 5.5) % showing.wishes.length];
-        const lead = (pad - w.length) >> 1; ch = w[p.k - lead] || ' '; x = (p.k - lead - (w.length - 1) / 2) * p.ww; if (Math.max(0, tw - p.k * 0.06) % 5.5 > 5.5 - pad * 0.06) ch = ' ';   // one greeting clears before the next is typed
+        const lead = (pad - w.length) >> 1; ch = w[p.k - lead] || ' '; x = (p.k - lead - (w.length - 1) / 2) * p.ww; if (showing.wishes.length > 1 && Math.max(0, tw - p.k * 0.06) % 5.5 > 5.5 - pad * 0.06) ch = ' ';   // one greeting clears before the next is typed
       }
+      if (p.kind === 'count') {   // dots fade in and out as the digits change
+        const lit = parseInt(DIGITS[shown[p.i]].substr(p.r * 2, 2), 16) >> p.bit & 1;
+        p.on = live ? p.on + (lit - p.on) * 0.18 : lit;
+        if (p.on < 0.02) continue;
+        a *= p.on; ch = p.on > 0.7 ? '#' : p.on > 0.35 ? '+' : '.'; c = hue(p.i + Math.floor(p.r / 7 - t * 0.6));
+      }
+      if (p.kind === 'colon') c = col.muted;
       if (p.kind === 'digit') c = hue(p.k + Math.floor(p.r / 7 - t * 0.6));
       if (p.kind === 'stone') { c = col.muted; a = 1; }
       if (p.kind === 'window') { c = gold; a = 0.8 + 0.2 * Math.sin(t * 3 + p.x); }   // candlelight
@@ -1234,6 +1260,7 @@ footer {
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; render(); }).observe(cv);
   document.addEventListener('visibilitychange', render);
   still.addEventListener('change', render);
+  if (mode === 'countdown') setInterval(() => { if (still.matches) render(); }, 1000);   // without motion the clock still ticks
   const root = document.documentElement, system = matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => (root.dataset.theme || (system.matches ? 'dark' : 'light')) === 'dark';
   const recolor = () => {
