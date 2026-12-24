@@ -139,8 +139,8 @@ footer {
   .brand { flex: none; }
   .nav-links { flex: 0 1 170px; }
   .nav-links a { flex: 1; width: auto; }
-  .nav-links .mode { position: absolute; top: calc(100% + 40px); right: -13px; margin: 0; }   /* under the last icon, level with the headline */
-  .mode::before { left: 14px; top: -20px; width: 16px; height: 1px; }
+  .nav-links .mode { position: absolute; top: 100%; right: -13px; margin: 0; }   /* directly under the last icon */
+  .mode::before { left: 14px; top: 0; width: 16px; height: 1px; }
   .hero { align-items: flex-start; padding-block: 40px 120px; }
   h1 { margin: 0 0 16px; }
   .lede { font-size: 16px; color: var(--muted); }
@@ -1020,9 +1020,12 @@ footer {
       ctx.fillStyle = mode === 'newyear' ? col.pasko[Math.floor(f.ph * 0.79) % 5] : col.muted;
       let x = f.x + Math.sin(t * 0.5 + f.ph) * 10, y = (f.y + t * f.v) % (H + 20) - 10;
       if (live) { nudge(f, x, y, PR, 1.8); x += f.dx; y += f.dy; }
-      if (Math.hypot(x - cx, (y - cy) * 0.8) < R * 1.12 || (Math.abs(x - cx) < 104 && Math.abs(y - cy - wy) < 16)) continue;
+      const clear = Math.min(   // distance to the drawing and to the greeting; dust fades out before it reaches them
+        mode === 'simbahan' ? Math.max(Math.abs(x - cx) - 26 * gw, cy + R - 26 * gh - y, y - cy - R - gh) : Math.hypot(x - cx, (y - cy) * 0.8) - R * 1.12,
+        Math.max(Math.abs(x - cx) - 104, Math.abs(y - cy - wy) - 16));
+      if (clear <= 0) continue;
       const near = live ? ptr.k * clamp(1 - Math.hypot(x - ptr.x, y - ptr.y) / PR) : 0;   // brighter near the pointer
-      ctx.globalAlpha = (0.65 + 0.35 * near) * clamp((gap(x, y) - 6) / (40 * f.j)) * clamp(t);
+      ctx.globalAlpha = (0.65 + 0.35 * near) * clamp(clear / 24) * clamp((gap(x, y) - 6) / (40 * f.j)) * clamp(t);
       ctx.fillText(f.ch, x, y);
     }
 
@@ -1063,7 +1066,7 @@ footer {
         const tw = live ? t : 3;   // still view: the first greeting in full
         // the greeting switches language, letter by letter
         const pad = Math.max(...showing.wishes.map((v) => v.length)), w = showing.wishes[Math.floor(Math.max(0, tw - p.k * 0.06) / 5.5) % showing.wishes.length];
-        ch = w[p.k - ((pad - w.length) >> 1)] || ' '; x = (p.k - (pad - 1) / 2) * p.ww; if (Math.max(0, tw - p.k * 0.06) % 5.5 > 5.5 - pad * 0.06) ch = ' ';   // one greeting clears before the next is typed
+        const lead = (pad - w.length) >> 1; ch = w[p.k - lead] || ' '; x = (p.k - lead - (w.length - 1) / 2) * p.ww; if (Math.max(0, tw - p.k * 0.06) % 5.5 > 5.5 - pad * 0.06) ch = ' ';   // one greeting clears before the next is typed
       }
       if (p.kind === 'digit') c = hue(p.k + Math.floor(p.r / 7 - t * 0.6));
       if (p.kind === 'stone') { c = col.muted; a = 1; }
@@ -1071,7 +1074,7 @@ footer {
       if (p.kind === 'door') { c = gold; a = 0.7 + 0.2 * Math.sin(t * 1.2 + p.y * 0.05); }
       if (p.kind === 'bell') {   // swings from the beam above it; the clapper trails a little behind
         c = gold;
-        turn = live ? 0.42 * Math.sin(t * 2.8 - (ch === 'o' ? 0.7 : 0)) : 0;
+        turn = live ? 0.3 * Math.sin(t * 2.8 - (ch === 'o' ? 0.7 : 0)) : 0;
         const dx = x - hook.x, dy = y - hook.y + gh * 0.7;
         x = hook.x + dx * Math.cos(turn) - dy * Math.sin(turn); y = hook.y - gh * 0.7 + dx * Math.sin(turn) + dy * Math.cos(turn);
       }
